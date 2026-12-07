@@ -1,6 +1,6 @@
 # React Agent Runtime
 
-An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, and a Next.js App Router documentation shell.
+An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, workflow orchestration, and a Next.js App Router documentation shell.
 
 ## Local development
 
@@ -23,6 +23,8 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/providers` provides provider contracts, model routing, and deterministic mocks.
 - `packages/tools` provides typed tool registration, validation, execution, and tracing.
 - `packages/generative-ui` validates structured UI documents and renders registered React components.
+- `packages/workflow` coordinates named steps, agent handoffs, parallel tasks, and checkpoints.
+- `packages/adapters/langgraph` adapts a host-supplied compiled graph to a workflow step.
 - `packages/adapters/ai-sdk` connects server-configured Vercel AI SDK models.
 - `apps/docs` is the Next.js documentation app.
 - `tests` verifies the compiled library entry points.
@@ -272,3 +274,39 @@ Pass decoded model JSON to `parseUiDocument`. Component implementations and thei
 Use `applyUiUpdate` to replace a node or subtree at a matching revision. Start at revision zero and retain the target node's ID in its replacement. Unchanged branches keep their identity, so the renderer can preserve their React state. In Next.js, pass the JSON description across a server-to-client boundary and validate it with the client registry.
 
 The docs homepage includes a local mock dashboard with an incremental update. See the [generative UI decision record](docs/adr/0010-generative-ui.md) for validation limits and renderer behavior.
+
+## Run a workflow
+
+```ts
+import {
+  createMemoryCheckpointStore,
+  createWorkflowRunner,
+} from "@react-agent-runtime/workflow";
+
+type ReviewState = { draft: string; approved?: boolean };
+const checkpoints = createMemoryCheckpointStore<ReviewState>();
+const runner = createWorkflowRunner(
+  {
+    id: "review",
+    start: "draft",
+    maxSteps: 4,
+    steps: {
+      draft: (state) => ({ type: "pause", resumeAt: "review", state }),
+      review: (state, { resumeInput }) => ({
+        type: "complete",
+        state: { ...state, approved: resumeInput === true },
+      }),
+    },
+  },
+  { checkpoints },
+);
+
+const paused = await runner.run("draft-1", { draft: "Release notes" });
+const completed = await runner.resume(paused.runId, { resumeInput: true });
+```
+
+Use `createAgentStep` to hand off to a named core agent and `createParallelStep` to join named tasks. A step can continue to another registered step, pause for host input, or complete. After a failure, `resume` starts from the last saved checkpoint.
+
+Use `createLangGraphStep` with a compiled graph supplied by the host. The adapter passes a stable `thread_id` per workflow run and step, plus the abort signal and optional recursion limit. When a graph interrupts, the host maps the interrupt to a workflow pause. On resume, its input mapper constructs the graph's resume command. Keep the graph checkpointer and workflow checkpoint store available across both calls.
+
+See the [workflow decision record](docs/adr/0011-workflow-orchestration.md) for ownership and recovery semantics.

@@ -181,6 +181,9 @@ importers:
       '@react-agent-runtime/generative-ui':
         specifier: workspace:^
         version: link:packages/generative-ui
+      '@react-agent-runtime/langgraph':
+        specifier: workspace:^
+        version: link:packages/adapters/langgraph
       '@react-agent-runtime/providers':
         specifier: workspace:^
         version: link:packages/providers
@@ -196,6 +199,9 @@ importers:
       '@react-agent-runtime/tools':
         specifier: workspace:^
         version: link:packages/tools
+      '@react-agent-runtime/workflow':
+        specifier: workspace:^
+        version: link:packages/workflow
       '@testing-library/dom':
         specifier: 10.4.1
         version: 10.4.1
@@ -285,6 +291,12 @@ importers:
         specifier: 4.6.2
         version: 4.6.2
 
+  packages/adapters/langgraph:
+    dependencies:
+      '@react-agent-runtime/workflow':
+        specifier: workspace:^
+        version: link:../../workflow
+
   packages/core: {}
 
   packages/generative-ui:
@@ -335,6 +347,12 @@ importers:
       zod:
         specifier: 4.6.2
         version: 4.6.2
+
+  packages/workflow:
+    dependencies:
+      '@react-agent-runtime/core':
+        specifier: workspace:^
+        version: link:../core
 
 packages:
 

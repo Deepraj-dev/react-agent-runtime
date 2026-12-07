@@ -48,6 +48,16 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/generative-ui/react"),
     load: () => import("@react-agent-runtime/generative-ui/react"),
   },
+  {
+    name: "workflow",
+    entry: import.meta.resolve("@react-agent-runtime/workflow"),
+    load: () => import("@react-agent-runtime/workflow"),
+  },
+  {
+    name: "langgraph",
+    entry: import.meta.resolve("@react-agent-runtime/langgraph"),
+    load: () => import("@react-agent-runtime/langgraph"),
+  },
 ];
 
 describe("workspace build artifacts", () => {
