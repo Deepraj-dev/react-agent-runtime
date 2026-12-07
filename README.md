@@ -12,7 +12,7 @@ pnpm check
 pnpm dev
 ```
 
-The docs shell is available at http://localhost:3000. Run `pnpm build` for the production build.
+The site is available at http://localhost:3000. Open `/docs` for the searchable guides or `/playground` for keyless fixtures covering agent runs, streaming, generative UI, approvals, retrieval, workflows, optimistic state, and recording replay. Run `pnpm build` for the production build.
 
 ## Verification and benchmarks
 

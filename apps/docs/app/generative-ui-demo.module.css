@@ -1,11 +1,5 @@
 .demo {
-  color-scheme: light dark;
-  max-width: 40rem;
-  margin-block: 2rem;
-  padding: clamp(1rem, 4vw, 1.75rem);
-  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  border-radius: 1rem;
-  font-family: system-ui, sans-serif;
+  color: var(--text);
 }
 
 .demo h2 {
@@ -21,7 +15,7 @@
 
 .card {
   padding: 1rem;
-  background: color-mix(in srgb, currentColor 5%, transparent);
+  background: var(--surface-raised);
   border-radius: 0.65rem;
 }
 
@@ -64,7 +58,28 @@
   gap: 0.5rem;
 }
 
-.actions button {
-  padding: 0.5rem 0.7rem;
-  font: inherit;
+@media (max-width: 570px) {
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 0.65rem;
+  }
+
+  .card {
+    padding: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .value {
+    font-size: 1.45rem;
+  }
+
+  .table {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.5rem 0.35rem;
+  }
 }

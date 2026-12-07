@@ -147,11 +147,17 @@ export function GenerativeUiDemo() {
       <p>Preview a dashboard rendered from a structured mock response.</p>
       <UiRenderer document={document} />
       <div className={styles.actions}>
-        <button type="button" onClick={applyExampleUpdate} disabled={updated}>
+        <button
+          className="button button-primary"
+          type="button"
+          onClick={applyExampleUpdate}
+          disabled={updated}
+        >
           Apply mock update
         </button>
         <button
           type="button"
+          className="button button-secondary"
           onClick={() => setDocument(parseUiDocument(fixture, registry))}
           disabled={!updated}
         >

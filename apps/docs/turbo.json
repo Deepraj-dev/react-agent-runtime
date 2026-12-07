@@ -1,0 +1,16 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/docs/**",
+        "$TURBO_ROOT$/examples/nextjs-assistant/app/**",
+        "$TURBO_ROOT$/examples/nextjs-assistant/.env.example",
+        "$TURBO_ROOT$/examples/nextjs-assistant/package.json",
+        "$TURBO_ROOT$/examples/nextjs-assistant/tsconfig.json"
+      ]
+    }
+  }
+}

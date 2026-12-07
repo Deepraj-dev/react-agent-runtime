@@ -27,6 +27,15 @@ type PanelSource =
     }
   | { readonly recording: DevToolsRecording; readonly recorder?: never };
 
+export interface DevToolsControlsProps {
+  readonly runs: readonly string[];
+  readonly runId: string;
+  readonly position: number;
+  readonly total: number;
+  readonly onRunChange: (runId: string) => void;
+  readonly onPositionChange: (position: number) => void;
+}
+
 const timestamp = (value: number) => `${value.toFixed(1)} ms`;
 
 function label(entry: TimelineEntry): string {
@@ -111,7 +120,11 @@ export function DevToolsPanel({
   recorder,
   recording,
   className,
-}: PanelSource & { readonly className?: string }) {
+  renderControls,
+}: PanelSource & {
+  readonly className?: string;
+  readonly renderControls?: (props: DevToolsControlsProps) => ReactNode;
+}) {
   const heading = useId();
   const source = recorder ?? recording;
   const [selection, setSelection] = useState({
@@ -146,39 +159,52 @@ export function DevToolsPanel({
     .slice(0, position)
     .filter((item) => !runId || item.runId === runId);
   const rows = shown.slice(-100);
+  const onRunChange = (id: string) =>
+    setSelection((previous) => ({ ...previous, runId: id }));
+  const onPositionChange = (index: number) =>
+    setSelection((previous) => ({ ...previous, through: index }));
   return (
     <section className={className} aria-labelledby={heading}>
       <h2 id={heading}>Agent DevTools</h2>
-      <label>
-        Run{" "}
-        <select
-          value={runId}
-          onChange={(event) =>
-            setSelection({ ...selection, runId: event.target.value })
-          }
-        >
-          <option value="">All runs</option>
-          {runs.map((id) => (
-            <option key={id} value={id}>
-              {id}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {" "}
-        Replay position{" "}
-        <input
-          type="range"
-          min="0"
-          max={last}
-          value={position}
-          disabled={last === 0}
-          onChange={(event) =>
-            setSelection({ ...selection, through: event.target.valueAsNumber })
-          }
-        />
-      </label>
+      {renderControls ? (
+        renderControls({
+          runs,
+          runId,
+          position,
+          total: last,
+          onRunChange,
+          onPositionChange,
+        })
+      ) : (
+        <>
+          <label>
+            Run{" "}
+            <select
+              value={runId}
+              onChange={(event) => onRunChange(event.target.value)}
+            >
+              <option value="">All runs</option>
+              {runs.map((id) => (
+                <option key={id} value={id}>
+                  {id}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {" "}
+            Replay position{" "}
+            <input
+              type="range"
+              min="0"
+              max={last}
+              value={position}
+              disabled={last === 0}
+              onChange={(event) => onPositionChange(event.target.valueAsNumber)}
+            />
+          </label>
+        </>
+      )}
       <output>
         {position} of {last}
       </output>{" "}
