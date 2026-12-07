@@ -14,6 +14,18 @@ pnpm dev
 
 The docs shell is available at http://localhost:3000. Run `pnpm build` for the production build.
 
+## Verification and benchmarks
+
+```sh
+pnpm check
+pnpm test:eval
+pnpm exec playwright install chromium
+pnpm test:e2e
+pnpm benchmark
+```
+
+`pnpm check` includes the deterministic evaluations. Use `pnpm test:eval` to run only the scripted provider and workflow cases. The browser suite starts the production docs build and checks the mock agent, DevTools replay, and the generated interface with keyboard interaction and an axe scan. See the [benchmark baseline](docs/performance.md) for methodology, measured results, and comparison limits.
+
 ## Workspace
 
 - `packages/core` owns the framework-independent runtime.
