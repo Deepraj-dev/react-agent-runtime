@@ -1,6 +1,6 @@
 # React Agent Runtime
 
-An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, and a Next.js App Router documentation shell.
+An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, and a Next.js App Router documentation shell.
 
 ## Local development
 
@@ -20,6 +20,8 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/react` provides a React 19 provider and typed agent hooks.
 - `packages/state` provides immutable application snapshots and agent run state.
 - `packages/streaming` provides resumable SSE, NDJSON Fetch, and WebSocket transport readers.
+- `packages/providers` provides provider contracts, model routing, and deterministic mocks.
+- `packages/adapters/ai-sdk` connects server-configured Vercel AI SDK models.
 - `apps/docs` is the Next.js documentation app.
 - `tests` verifies the compiled library entry points.
 - `docs` contains the [architecture](docs/architecture.md) and [decision records](docs/adr).
@@ -163,3 +165,41 @@ for await (const event of readOrderedStream(transport, {
 The example expects an application endpoint that sends JSON frames with positive, contiguous `sequence` numbers starting at one. Fetch reconnects with the last delivered sequence in the `Last-Event-ID` header. The endpoint must replay later events for resume to work. For WebSocket, supply a connection factory that communicates its `afterSequence` to the server.
 
 Call `controller.abort()` to stop a pending read or reconnect delay. Use `isComplete` when the protocol has a terminal event and an early clean disconnect should trigger a retry. See the [streaming decision record](docs/adr/0007-resumable-streaming.md) for framing and retry behavior.
+
+## Bring your own AI provider
+
+Configure the API key and model IDs in a server module. The OpenAI example uses the host's `@ai-sdk/openai` package. Set `OPENAI_API_KEY`, `OPENAI_TEXT_MODEL`, and `OPENAI_EMBEDDING_MODEL` in the server environment.
+
+```ts
+import { createOpenAI } from "@ai-sdk/openai";
+import { createAiSdkProvider } from "@react-agent-runtime/ai-sdk";
+import { createModelRegistry } from "@react-agent-runtime/providers";
+
+const { OPENAI_API_KEY, OPENAI_TEXT_MODEL, OPENAI_EMBEDDING_MODEL } =
+  process.env;
+
+if (!OPENAI_API_KEY || !OPENAI_TEXT_MODEL || !OPENAI_EMBEDDING_MODEL) {
+  throw new Error("Missing server-side OpenAI configuration.");
+}
+
+const openai = createOpenAI({ apiKey: OPENAI_API_KEY });
+
+const models = createModelRegistry({
+  openai: createAiSdkProvider({
+    models: {
+      assistant: { language: openai.chat(OPENAI_TEXT_MODEL) },
+      search: { embedding: openai.embedding(OPENAI_EMBEDDING_MODEL) },
+    },
+    maxRetries: 1,
+  }),
+});
+
+const result = await models.generateText(
+  { primary: { providerId: "openai", modelId: "assistant" } },
+  { prompt: "Summarize this release in one sentence." },
+);
+```
+
+Select an embedding model independently with `models.embed`. Use `models.streamText` for text deltas and a final usage event. A model route can list ordered fallback models. The registry switches models on temporary failures or rate limits before a stream has emitted output. Use `createMockProvider` for development without credentials.
+
+For Next.js, keep this configuration in the Node.js server layer and import it from the route handler. Use a server-only marker on the application configuration module. See the [model provider decision record](docs/adr/0008-model-providers.md) for provider boundaries, retry behavior, and token usage.

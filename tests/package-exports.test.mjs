@@ -23,6 +23,16 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/streaming"),
     load: () => import("@react-agent-runtime/streaming"),
   },
+  {
+    name: "providers",
+    entry: import.meta.resolve("@react-agent-runtime/providers"),
+    load: () => import("@react-agent-runtime/providers"),
+  },
+  {
+    name: "ai-sdk",
+    entry: import.meta.resolve("@react-agent-runtime/ai-sdk"),
+    load: () => import("@react-agent-runtime/ai-sdk"),
+  },
 ];
 
 describe("workspace build artifacts", () => {

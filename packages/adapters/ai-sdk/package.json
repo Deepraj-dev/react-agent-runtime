@@ -1,0 +1,30 @@
+{
+  "name": "@react-agent-runtime/ai-sdk",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "browser": null,
+      "types": "./dist/index.d.ts",
+      "node": {
+        "import": "./dist/index.js"
+      },
+      "default": null
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@react-agent-runtime/providers": "workspace:^",
+    "ai": "7.0.97",
+    "zod": "4.6.2"
+  }
+}
