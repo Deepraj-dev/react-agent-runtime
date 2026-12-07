@@ -14,6 +14,10 @@ pnpm dev
 
 The site is available at http://localhost:3000. Open `/docs` for the searchable guides or `/playground` for keyless fixtures covering agent runs, streaming, generative UI, approvals, retrieval, workflows, optimistic state, and recording replay. Run `pnpm build` for the production build.
 
+## Full Next.js project example
+
+The [streaming assistant guide](docs/nextjs-example.md) includes the React interface, Next.js API route, and setup instructions for connecting your own OpenAI model.
+
 ## Verification and benchmarks
 
 ```sh
