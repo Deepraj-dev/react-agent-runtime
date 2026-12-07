@@ -175,6 +175,9 @@ importers:
       '@react-agent-runtime/ai-sdk':
         specifier: workspace:^
         version: link:packages/adapters/ai-sdk
+      '@react-agent-runtime/context':
+        specifier: workspace:^
+        version: link:packages/context
       '@react-agent-runtime/core':
         specifier: workspace:^
         version: link:packages/core
@@ -184,6 +187,9 @@ importers:
       '@react-agent-runtime/langgraph':
         specifier: workspace:^
         version: link:packages/adapters/langgraph
+      '@react-agent-runtime/memory':
+        specifier: workspace:^
+        version: link:packages/memory
       '@react-agent-runtime/providers':
         specifier: workspace:^
         version: link:packages/providers
@@ -297,6 +303,12 @@ importers:
         specifier: workspace:^
         version: link:../../workflow
 
+  packages/context:
+    dependencies:
+      '@react-agent-runtime/memory':
+        specifier: workspace:^
+        version: link:../memory
+
   packages/core: {}
 
   packages/generative-ui:
@@ -311,6 +323,12 @@ importers:
       react:
         specifier: 19.2.8
         version: 19.2.8
+
+  packages/memory:
+    dependencies:
+      zod:
+        specifier: 4.6.2
+        version: 4.6.2
 
   packages/providers:
     dependencies:

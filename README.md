@@ -1,6 +1,6 @@
 # React Agent Runtime
 
-An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, workflow orchestration, and a Next.js App Router documentation shell.
+An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, workflow orchestration, session memory, prompt composition, and a Next.js App Router documentation shell.
 
 ## Local development
 
@@ -24,6 +24,8 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/tools` provides typed tool registration, validation, execution, and tracing.
 - `packages/generative-ui` validates structured UI documents and renders registered React components.
 - `packages/workflow` coordinates named steps, agent handoffs, parallel tasks, and checkpoints.
+- `packages/memory` provides scoped conversation history and compaction.
+- `packages/context` provides dynamic context sources and budgeted prompt composition.
 - `packages/adapters/langgraph` adapts a host-supplied compiled graph to a workflow step.
 - `packages/adapters/ai-sdk` connects server-configured Vercel AI SDK models.
 - `apps/docs` is the Next.js documentation app.
@@ -310,3 +312,51 @@ Use `createAgentStep` to hand off to a named core agent and `createParallelStep`
 Use `createLangGraphStep` with a compiled graph supplied by the host. The adapter passes a stable `thread_id` per workflow run and step, plus the abort signal and optional recursion limit. When a graph interrupts, the host maps the interrupt to a workflow pause. On resume, its input mapper constructs the graph's resume command. Keep the graph checkpointer and workflow checkpoint store available across both calls.
 
 See the [workflow decision record](docs/adr/0011-workflow-orchestration.md) for ownership and recovery semantics.
+
+## Compose a prompt with session memory
+
+```ts
+import {
+  composePrompt,
+  createContextRegistry,
+  createPromptTemplate,
+} from "@react-agent-runtime/context";
+import {
+  createInMemoryAdapter,
+  createSessionMemory,
+} from "@react-agent-runtime/memory";
+
+const memory = createSessionMemory(createInMemoryAdapter(), {
+  maxEntries: 30,
+  ttlMs: 3_600_000,
+});
+const scope = {
+  ownerId: "user-1",
+  agentId: "assistant",
+  sessionId: "session-1",
+};
+await memory.append(scope, "user", "Use concise release notes.");
+
+const template = createPromptTemplate({
+  id: "release-notes",
+  version: 1,
+  instructions: "Draft release notes in plain English.",
+});
+const sources = createContextRegistry({
+  changes: {
+    priority: 2,
+    load: () => "Improved workflow checkpoint recovery.",
+  },
+});
+const prompt = composePrompt({
+  template,
+  request: "Draft this week's release notes.",
+  history: await memory.list(scope),
+  context: await sources.collect(scope),
+  budget: { maxTokens: 2_000, reserveOutputTokens: 300 },
+});
+```
+
+Use the result's `system` and `prompt` fields with the model registry. Supply a tokenizer through `countTokens` for model-specific counting and set the provider's output limit separately. Use `memory.compact` with an app-supplied summary function, `deleteEntry` to remove one entry, and `clear` to erase a session.
+
+In-memory storage is useful for local execution. Use the storage adapter only for appropriate non-sensitive browser data, or implement the memory adapter contract for a server database. See the [memory and context decision record](docs/adr/0012-memory-and-context.md) for retention and token-budget behavior.

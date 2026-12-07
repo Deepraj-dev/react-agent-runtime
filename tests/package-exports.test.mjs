@@ -58,6 +58,16 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/langgraph"),
     load: () => import("@react-agent-runtime/langgraph"),
   },
+  {
+    name: "memory",
+    entry: import.meta.resolve("@react-agent-runtime/memory"),
+    load: () => import("@react-agent-runtime/memory"),
+  },
+  {
+    name: "context",
+    entry: import.meta.resolve("@react-agent-runtime/context"),
+    load: () => import("@react-agent-runtime/context"),
+  },
 ];
 
 describe("workspace build artifacts", () => {
