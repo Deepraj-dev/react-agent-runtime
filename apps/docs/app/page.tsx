@@ -7,8 +7,8 @@ export default function HomePage() {
         applications.
       </p>
       <p>
-        The project is in development. The agent runtime and React APIs will
-        arrive in later stages.
+        The core runtime is available in the workspace. React bindings are
+        planned for a later stage.
       </p>
     </main>
   );

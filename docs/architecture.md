@@ -1,6 +1,6 @@
 # React Agent Runtime architecture
 
-The runtime supplies a common execution and presentation model for React applications that use agents. Stage 1 verifies the workspace, package exports, and a Next.js application. Stage 2 introduces execution and typed events.
+The runtime supplies a common execution and presentation model for React applications that use agents. Stage 1 verifies the workspace, package exports, and a Next.js application. Stage 2 implements agent execution, lifecycle events, middleware, and a deterministic mock agent.
 
 | Boundary                                                                                                                  | Responsibility                                                                              | Dependencies                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ Only the first three workspace projects exist today. Event contracts start in co
 
 ## Public API strategy
 
-Use explicit ESM package exports and generated declarations. Test consumers against the compiled artifacts. Keep internal source paths private. Stage 1 establishes the entry points. Runtime exports begin in Stage 2. The draft runtime constructor, execution contracts, and React hook names become public as each stage implements and verifies them.
+Use explicit ESM package exports and generated declarations. Test consumers against the compiled artifacts. Keep internal source paths private. Stage 1 establishes the entry points. The core exports the [Stage 2 runtime API](../README.md#try-the-core-runtime). The draft runtime constructor, execution contracts, and React hook names become public as each stage implements and verifies them.
 
 ## Execution and security boundaries
 
