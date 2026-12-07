@@ -19,6 +19,8 @@
   "devDependencies": {
     "@ai-sdk/openai": "4.0.65",
     "@eslint/js": "9.39.5",
+    "@react-agent-runtime/a2a": "workspace:^",
+    "@react-agent-runtime/ag-ui": "workspace:^",
     "@react-agent-runtime/ai-sdk": "workspace:^",
     "@react-agent-runtime/context": "workspace:^",
     "@react-agent-runtime/core": "workspace:^",
@@ -27,6 +29,7 @@
     "@react-agent-runtime/guardrails": "workspace:^",
     "@react-agent-runtime/langgraph": "workspace:^",
     "@react-agent-runtime/markdown-rag": "workspace:^",
+    "@react-agent-runtime/mcp": "workspace:^",
     "@react-agent-runtime/memory": "workspace:^",
     "@react-agent-runtime/providers": "workspace:^",
     "@react-agent-runtime/react": "workspace:^",

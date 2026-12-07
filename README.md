@@ -33,6 +33,9 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/adapters/form-studio` registers validated Form Studio Kit forms as generative UI components.
 - `packages/adapters/langgraph` adapts a host-supplied compiled graph to a workflow step.
 - `packages/adapters/ai-sdk` connects server-configured Vercel AI SDK models.
+- `packages/adapters/mcp` connects to host-configured MCP servers and registers allowlisted remote tools.
+- `packages/adapters/ag-ui` validates AG-UI events and projects run and state updates.
+- `packages/adapters/a2a` connects host-configured A2A peers to runtime agents.
 - `apps/docs` is the Next.js documentation app.
 - `tests` verifies the compiled library entry points.
 - `docs` contains the [architecture](docs/architecture.md) and [decision records](docs/adr).
@@ -355,6 +358,99 @@ export function reviewDraft(
 In an application, the actor's request and the review handler run independently. Derive the actor and reviewer IDs from your server session. Use `listPending(reviewerId)` to find proposals the reviewer can access. Show the proposed input before asking for a decision. To build a review form, use the tool's raw input schema from `listTools()`. Use `changes-requested` to stop the original call, then submit the edited input as a new, independently reviewed call. Keep `history()` on the server, or forward metadata to your audit sink with `onAudit`.
 
 The [guardrails decision record](docs/adr/0015-human-review-and-guardrails.md) describes the lifecycle and deployment boundaries.
+
+## Connect MCP, AG-UI, and A2A
+
+### MCP
+
+Connect a fresh SDK client with a server-owned transport and an exact allowlist. Configure authentication on the transport. Register remote tools through the runtime registry to apply the same validation, authorization, and approval hooks as local tools.
+
+```ts
+import {
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+import { connectMcp } from "@react-agent-runtime/mcp";
+import { createToolRegistry } from "@react-agent-runtime/tools";
+import { z } from "zod";
+
+const connection = await connectMcp(
+  new Client({ name: "docs-app", version: "1.0.0" }),
+  new StreamableHTTPClientTransport(new URL("https://mcp.example.com/mcp")),
+  { tools: ["lookup_docs"], resources: ["docs://guide"], prompts: ["style"] },
+);
+
+try {
+  const tools = createToolRegistry({
+    lookup: connection.defineTool("lookup_docs", {
+      description: "Read documentation for a topic.",
+      effect: "read-only",
+      input: z.object({ topic: z.string().min(1) }),
+      output: z.string(),
+      mapResult(result) {
+        const text = result.content?.find((item) => item.type === "text");
+        if (!text) throw new Error("Expected text from the MCP tool.");
+        return text.text;
+      },
+    }),
+  });
+  console.log(await tools.execute("lookup", { topic: "approvals" }));
+} finally {
+  await connection.close();
+}
+```
+
+The connection provides `listTools`, `listResources`, and `listPrompts` for discovery. Use `readResource` and `getPrompt` for allowed entries. Classify tool effects in the host and attach [authorization and approval policies](#review-tool-calls-before-execution) where required.
+
+### AG-UI
+
+Validate request objects with `decodeAgUiInput`. Feed one stream of decoded wire events to `readAgUiRun`, passing the expected thread and run IDs. The optional run store receives lifecycle updates. Each frame carries the native event and the current top-level state when available.
+
+```ts
+import { readAgUiRun } from "@react-agent-runtime/ag-ui";
+import { createRunStore } from "@react-agent-runtime/state";
+
+export async function readRun(
+  source: AsyncIterable<unknown>,
+  threadId: string,
+  runId: string,
+  signal: AbortSignal,
+) {
+  const store = createRunStore();
+  for await (const frame of readAgUiRun(source, {
+    agentId: "assistant",
+    threadId,
+    runId,
+    signal,
+    store,
+  })) {
+    console.log(frame.event.type, frame.state);
+  }
+  return store.getSnapshot();
+}
+```
+
+Pass the same abort signal to your transport. Text and tool events remain available to the host, which also handles user responses to native interrupts. An interrupt ends the current stream segment and leaves the core run status running.
+
+### A2A
+
+Discover an approved peer with the SDK and pass its client to `adaptA2aClient`. With an approved agent card, call `connectA2aCard` to let the SDK select the transport.
+
+```ts
+import { ClientFactory } from "@a2a-js/sdk/client";
+import { adaptA2aClient } from "@react-agent-runtime/a2a";
+import { createAgentRuntime } from "@react-agent-runtime/core";
+
+const client = await new ClientFactory().createFromUrl(
+  "https://notes.example.com",
+);
+const peer = adaptA2aClient(client);
+const runtime = createAgentRuntime({ agents: { notes: peer.agent } });
+```
+
+Run the agent with an SDK `SendMessageRequest`. Its result carries the remote message or task. Use `getTask`, `cancelTask`, or the adapter's stream methods to manage a remote task and read its artifacts.
+
+See [the protocol adapter decision record](docs/adr/0016-ai-protocol-adapters.md) for the integration boundaries and upstream references.
 
 ## Render structured UI
 

@@ -4,6 +4,21 @@ import { describe, expect, it } from "vitest";
 
 const packages = [
   {
+    name: "a2a",
+    entry: import.meta.resolve("@react-agent-runtime/a2a"),
+    load: () => import("@react-agent-runtime/a2a"),
+  },
+  {
+    name: "ag-ui",
+    entry: import.meta.resolve("@react-agent-runtime/ag-ui"),
+    load: () => import("@react-agent-runtime/ag-ui"),
+  },
+  {
+    name: "mcp",
+    entry: import.meta.resolve("@react-agent-runtime/mcp"),
+    load: () => import("@react-agent-runtime/mcp"),
+  },
+  {
     name: "core",
     entry: import.meta.resolve("@react-agent-runtime/core"),
     load: () => import("@react-agent-runtime/core"),
