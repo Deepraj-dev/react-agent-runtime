@@ -39,4 +39,6 @@ Run **Stage npm release** from `main` with the version in the package manifests.
 
 ## Deploy the documentation site
 
-Deploy `apps/docs` from a checkout of the full monorepo. Install with the root lockfile and build using `pnpm exec turbo run build --filter=@react-agent-runtime/docs`. The docs and playground use local fixtures and do not require a provider key. The standalone Next.js assistant is separate. Its [setup guide](nextjs-example.md) describes server credentials and the authentication and rate limiting needed before public deployment.
+The [GitHub Pages workflow](../.github/workflows/pages.yml) builds and deploys the docs from `main`. It reads the site's repository path from GitHub Pages, exports static pages, and uploads the resulting `apps/docs/out` directory. You can also run the workflow manually from the Actions tab.
+
+The docs and playground use local fixtures and do not require a provider key. The standalone Next.js assistant is separate. Its [setup guide](nextjs-example.md) describes server credentials and the authentication and rate limiting needed before public deployment.

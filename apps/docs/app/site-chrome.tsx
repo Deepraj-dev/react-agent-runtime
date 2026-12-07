@@ -16,7 +16,7 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import runtimeMark from "./icon.png";
-import { navigation, repository } from "./site-data";
+import { navigation, repository, sitePath } from "./site-data";
 
 export interface SearchEntry {
   readonly href: string;
@@ -91,7 +91,7 @@ function DocsSearch() {
     if (request.current) return;
     request.current = true;
     setIndexStatus("loading");
-    void fetch("/docs/search-index.json")
+    void fetch(sitePath("/docs/search-index.json"))
       .then((response) => {
         if (!response.ok) throw new Error("Search unavailable");
         return response.json() as Promise<SearchEntry[]>;
@@ -239,7 +239,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
 }
 
 export function SiteChrome({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/$/, "") || "/";
   return (
     <ThemeProvider
       attribute="data-theme"

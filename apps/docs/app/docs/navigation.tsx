@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import { docGroups } from "./catalog";
 
 export function DocsNavigation() {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/$/, "");
   return (
     <nav aria-label="Documentation">
       {docGroups.map(({ label, pages }) => (
@@ -17,7 +17,12 @@ export function DocsNavigation() {
             <Link
               key={slug}
               href={`/docs/${slug}`}
-              aria-current={pathname === `/docs/${slug}` ? "page" : undefined}
+              aria-current={
+                pathname === `/docs/${slug}` ||
+                (pathname === "/docs" && slug === "quickstart")
+                  ? "page"
+                  : undefined
+              }
               onClick={(event) => {
                 if (
                   event.metaKey ||

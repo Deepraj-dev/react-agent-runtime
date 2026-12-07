@@ -1,5 +1,12 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import DocPage, { generateMetadata as getDocMetadata } from "./[slug]/page";
+
+const params = Promise.resolve({ slug: "quickstart" });
+
+export function generateMetadata(): Promise<Metadata> {
+  return getDocMetadata({ params });
+}
 
 export default function DocsIndex() {
-  redirect("/docs/quickstart");
+  return <DocPage params={params} />;
 }

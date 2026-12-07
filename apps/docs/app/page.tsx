@@ -26,7 +26,7 @@ import {
   uiExample,
 } from "./home-examples";
 import { Reveal } from "./home-motion";
-import { repository } from "./site-data";
+import { repository, sitePath } from "./site-data";
 
 const orbitImageSizes =
   "(max-width: 780px) 96vw, (max-width: 1200px) 50vw, 620px";
@@ -156,7 +156,7 @@ export default function HomePage() {
           <figure className="hero-visual">
             <div className="orbit-art" aria-hidden="true">
               <Image
-                src="/runtime-orbit-glass-dark.jpg"
+                src={sitePath("/runtime-orbit-glass-dark.jpg")}
                 alt=""
                 width={1440}
                 height={960}
@@ -164,7 +164,7 @@ export default function HomePage() {
                 className="orbit-image orbit-image-dark"
               />
               <Image
-                src="/runtime-orbit-glass.jpg"
+                src={sitePath("/runtime-orbit-glass.jpg")}
                 alt=""
                 width={1440}
                 height={960}

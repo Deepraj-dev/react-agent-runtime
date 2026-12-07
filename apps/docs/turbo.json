@@ -2,6 +2,8 @@
   "extends": ["//"],
   "tasks": {
     "build": {
+      "env": ["GITHUB_PAGES", "NEXT_PUBLIC_BASE_PATH"],
+      "outputs": [".next/**", "!.next/cache/**", "out/**"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/README.md",

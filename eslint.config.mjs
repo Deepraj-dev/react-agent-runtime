@@ -3,7 +3,13 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["**/dist/**", "**/.next/**", "**/.turbo/**", "**/next-env.d.ts"],
+    ignores: [
+      "**/dist/**",
+      "**/.next/**",
+      "apps/docs/out/**",
+      "**/.turbo/**",
+      "**/next-env.d.ts",
+    ],
   },
   js.configs.recommended,
   tseslint.configs.recommended,

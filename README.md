@@ -2,6 +2,8 @@
 
 An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, workflow orchestration, session memory, prompt composition, knowledge retrieval, and a Next.js App Router documentation shell.
 
+[Documentation and playground](https://deepraj-dev.github.io/react-agent-runtime/) · [npm package](https://www.npmjs.com/package/react-agent-runtime)
+
 ## Install
 
 In a React 19 project running on Node.js 24 or newer:

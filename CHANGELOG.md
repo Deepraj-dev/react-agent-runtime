@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 release candidate
+## 0.1.0
 
 - Added the `react-agent-runtime` SDK for installing all runtime modules with one command.
 
