@@ -1,0 +1,70 @@
+.demo {
+  color-scheme: light dark;
+  max-width: 40rem;
+  margin-block: 2rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.demo h2 {
+  margin-block: 0 0.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.8rem;
+  margin-block: 1.25rem;
+}
+
+.card {
+  padding: 1rem;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  border-radius: 0.65rem;
+}
+
+.card h3,
+.detail {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.value {
+  margin-block: 0.25rem 0.4rem;
+  font-size: 1.75rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.table {
+  grid-column: 1 / -1;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.table caption {
+  margin-block: 0.5rem;
+  text-align: start;
+  font-weight: 650;
+}
+
+.table th,
+.table td {
+  padding: 0.55rem;
+  border-block-end: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  text-align: start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.actions button {
+  padding: 0.5rem 0.7rem;
+  font: inherit;
+}

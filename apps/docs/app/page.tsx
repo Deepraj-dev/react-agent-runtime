@@ -1,4 +1,5 @@
 import { AgentDemo } from "./agent-demo";
+import { GenerativeUiDemo } from "./generative-ui-demo";
 
 export default function HomePage() {
   return (
@@ -9,6 +10,7 @@ export default function HomePage() {
         applications.
       </p>
       <AgentDemo />
+      <GenerativeUiDemo />
     </main>
   );
 }

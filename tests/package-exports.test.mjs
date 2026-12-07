@@ -38,22 +38,37 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/tools"),
     load: () => import("@react-agent-runtime/tools"),
   },
+  {
+    name: "generative-ui",
+    entry: import.meta.resolve("@react-agent-runtime/generative-ui"),
+    load: () => import("@react-agent-runtime/generative-ui"),
+  },
+  {
+    name: "generative-ui renderer",
+    entry: import.meta.resolve("@react-agent-runtime/generative-ui/react"),
+    load: () => import("@react-agent-runtime/generative-ui/react"),
+  },
 ];
 
 describe("workspace build artifacts", () => {
   for (const { name, entry, load } of packages) {
     it(`loads the ${name} ESM package and emits its declaration file`, async () => {
       await expect(load()).resolves.toBeDefined();
-      expect(entry).toMatch(/\/dist\/index\.js$/);
+      expect(entry).toMatch(/\/dist\/(index|react)\.js$/);
 
-      const declaration = new URL("index.d.ts", entry);
+      const declaration = new URL(entry.replace(/\.js$/, ".d.ts"));
       expect(readFileSync(declaration, "utf8").trim()).toBeTruthy();
     });
   }
 
-  it("preserves the React client boundary in the compiled entry point", () => {
-    const entry = import.meta.resolve("@react-agent-runtime/react");
-    const source = readFileSync(new URL(entry), "utf8");
-    expect(source).toMatch(/^["']use client["'];/);
+  it("preserves the client boundary in React entry points", () => {
+    for (const specifier of [
+      "@react-agent-runtime/react",
+      "@react-agent-runtime/generative-ui/react",
+    ]) {
+      const entry = import.meta.resolve(specifier);
+      const source = readFileSync(new URL(entry), "utf8");
+      expect(source).toMatch(/^["']use client["'];/);
+    }
   });
 });

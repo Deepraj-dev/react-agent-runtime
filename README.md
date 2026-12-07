@@ -1,6 +1,6 @@
 # React Agent Runtime
 
-An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, and a Next.js App Router documentation shell.
+An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, and a Next.js App Router documentation shell.
 
 ## Local development
 
@@ -22,6 +22,7 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/streaming` provides resumable SSE, NDJSON Fetch, and WebSocket transport readers.
 - `packages/providers` provides provider contracts, model routing, and deterministic mocks.
 - `packages/tools` provides typed tool registration, validation, execution, and tracing.
+- `packages/generative-ui` validates structured UI documents and renders registered React components.
 - `packages/adapters/ai-sdk` connects server-configured Vercel AI SDK models.
 - `apps/docs` is the Next.js documentation app.
 - `tests` verifies the compiled library entry points.
@@ -228,3 +229,46 @@ Use `executeUnknown` for model-generated calls and `listTools` to discover input
 To expose tools to an AI SDK model, pass `createAiSdkTools(tools, { allow: ["double"] })` as the SDK's `tools` value. For orchestration, use the registry with normal async control flow. Tool timeouts and cancellation abort the handler's signal. Handlers need to cooperate to stop work already in progress.
 
 See the [tool execution decision record](docs/adr/0009-tool-execution.md) for policy ordering, retries, and trace details.
+
+## Render structured UI
+
+```tsx
+import {
+  createUiRegistry,
+  defineUiComponent,
+  parseUiDocument,
+} from "@react-agent-runtime/generative-ui";
+import { UiRenderer } from "@react-agent-runtime/generative-ui/react";
+import { z } from "zod";
+
+const registry = createUiRegistry({
+  text: defineUiComponent({
+    description: "A plain text paragraph",
+    props: z.strictObject({ text: z.string().max(200) }),
+    component: ({ text }) => <p>{text}</p>,
+  }),
+});
+
+const document = parseUiDocument(
+  {
+    version: 1,
+    root: {
+      id: "summary",
+      component: "text",
+      props: { text: "All systems operational." },
+    },
+  },
+  registry,
+  { allowedComponents: ["text"] },
+);
+
+export function Summary() {
+  return <UiRenderer document={document} />;
+}
+```
+
+Pass decoded model JSON to `parseUiDocument`. Component implementations and their prop schemas belong to the app. Use `registry.list()` to discover their input schemas, and choose which entries to expose to your model.
+
+Use `applyUiUpdate` to replace a node or subtree at a matching revision. Start at revision zero and retain the target node's ID in its replacement. Unchanged branches keep their identity, so the renderer can preserve their React state. In Next.js, pass the JSON description across a server-to-client boundary and validate it with the client registry.
+
+The docs homepage includes a local mock dashboard with an incremental update. See the [generative UI decision record](docs/adr/0010-generative-ui.md) for validation limits and renderer behavior.

@@ -178,6 +178,9 @@ importers:
       '@react-agent-runtime/core':
         specifier: workspace:^
         version: link:packages/core
+      '@react-agent-runtime/generative-ui':
+        specifier: workspace:^
+        version: link:packages/generative-ui
       '@react-agent-runtime/providers':
         specifier: workspace:^
         version: link:packages/providers
@@ -241,6 +244,9 @@ importers:
       '@react-agent-runtime/core':
         specifier: workspace:^
         version: link:../../packages/core
+      '@react-agent-runtime/generative-ui':
+        specifier: workspace:^
+        version: link:../../packages/generative-ui
       '@react-agent-runtime/react':
         specifier: workspace:^
         version: link:../../packages/react
@@ -253,6 +259,9 @@ importers:
       react-dom:
         specifier: 19.2.8
         version: 19.2.8(react@19.2.8)
+      zod:
+        specifier: 4.6.2
+        version: 4.6.2
     devDependencies:
       '@types/react':
         specifier: 19.2.18
@@ -277,6 +286,19 @@ importers:
         version: 4.6.2
 
   packages/core: {}
+
+  packages/generative-ui:
+    dependencies:
+      zod:
+        specifier: 4.6.2
+        version: 4.6.2
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.18
+        version: 19.2.18
+      react:
+        specifier: 19.2.8
+        version: 19.2.8
 
   packages/providers:
     dependencies:
