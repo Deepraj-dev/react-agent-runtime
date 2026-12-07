@@ -1672,16 +1672,21 @@ p {
   }
   .hero-visual {
     min-height: 350px;
-    margin: 0 -14px;
+    margin: 0;
   }
   .trace-card {
-    right: 5%;
+    right: 0;
     bottom: 4%;
   }
   .stack-inner {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 13px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
     padding-block: 16px;
+  }
+  .stack-inner a {
+    justify-content: flex-start;
+    min-height: 44px;
+    line-height: 1.3;
   }
   .feature-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1823,20 +1828,51 @@ p {
   }
   .hero-actions {
     margin-top: 21px;
+  }
+  .hero-actions,
+  .home-cta-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
+  .home-cta-actions,
+  .hero-actions .button,
+  .home-cta-actions .button {
+    width: 100%;
+  }
   .hero-visual {
-    min-height: 280px;
+    min-height: 0;
+  }
+  .hero-visual .orbit-art {
+    position: relative;
+    aspect-ratio: 3 / 2;
   }
   .trace-card {
-    right: 4%;
-    bottom: 0;
-    min-width: 214px;
-    padding: 9px 11px;
+    position: relative;
+    inset: auto;
+    min-width: 0;
+    margin-top: -16px;
+    padding: 10px 12px;
   }
   .trace-heading {
+    gap: 8px;
     margin-bottom: 5px;
     padding-bottom: 5px;
+  }
+  .stack-inner a {
+    gap: 7px;
+    font-size: 0.82rem;
+  }
+  .stack-inner svg {
+    width: 18px;
+    height: 18px;
+  }
+  .feature-intro h2 {
+    font-size: clamp(2rem, 8vw, 2.45rem);
+    text-wrap: balance;
+  }
+  .feature-intro h2 br {
+    display: none;
   }
   .feature-grid {
     grid-template-columns: 1fr;
@@ -1844,8 +1880,23 @@ p {
   .feature-card {
     min-height: 140px;
   }
+  .home-use-cases li {
+    align-items: center;
+  }
+  .home-use-case-copy {
+    display: contents;
+  }
+  .home-use-case-copy p,
+  .home-use-case-link,
   .home-use-case-example {
     grid-column: 1 / -1;
+  }
+  .home-use-case-copy p {
+    margin-top: 0;
+  }
+  .home-use-case-example summary {
+    max-width: 100%;
+    min-height: 44px;
   }
   .home-quickstart .code-sample pre {
     max-height: 23rem;

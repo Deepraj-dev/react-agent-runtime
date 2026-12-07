@@ -1,6 +1,39 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("aligns home page actions and examples with the mobile content", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  await page.getByText("View the knowledge assistant example").click();
+  const layout = await page.locator("main").evaluate((main) => {
+    const left = (selector) =>
+      main.querySelector(selector).getBoundingClientRect().left;
+    const width = (selector) =>
+      main.querySelector(selector).getBoundingClientRect().width;
+    const root = main.ownerDocument.documentElement;
+    return {
+      heroAligned:
+        left(".hero-copy") === left(".trace-card") &&
+        width(".hero-copy") === width(".trace-card") &&
+        width(".hero-copy") === width(".hero-actions a:first-child") &&
+        width(".hero-copy") === width(".hero-actions a:last-child"),
+      exampleAligned:
+        left(".home-use-case-link") ===
+          left(".home-use-case-example summary") &&
+        width(".home-use-cases") ===
+          width(".home-use-case-example .code-sample"),
+      overflow: root.scrollWidth > root.clientWidth,
+    };
+  });
+  expect(layout).toEqual({
+    heroAligned: true,
+    exampleAligned: true,
+    overflow: false,
+  });
+});
+
 test("keeps the playground footer at the bottom of short pages", async ({
   page,
 }) => {

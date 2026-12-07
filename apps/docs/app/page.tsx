@@ -213,8 +213,8 @@ export default function HomePage() {
           <div>
             <p className="eyebrow">RUNTIME CAPABILITIES</p>
             <h2 id="features-title">
-              From the first token
-              <br /> to the final action.
+              From the first token <br />
+              to the final action.
             </h2>
           </div>
           <p>
@@ -302,7 +302,7 @@ export default function HomePage() {
                 <span className="feature-icon">
                   <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
                 </span>
-                <div>
+                <div className="home-use-case-copy">
                   <h3>{title}</h3>
                   <p>{description}</p>
                 </div>
