@@ -1,0 +1,9 @@
+# ADR 0015 — Bind approvals to a live tool invocation
+
+The tool registry validates input before applying authorization and risk policies. A tool's mandatory review setting takes precedence over a conditional policy. Policy errors deny the call. Authorization is checked again after a human approves, so permissions revoked while the call was pending prevent execution. The registry checks the cancellation signal before calling the handler.
+
+The guardrails package holds a bounded in-memory queue. Each proposal has a unique ID and belongs to one already validated execution. Reviewer access is checked for listing, reading and deciding. A decision settles the pending request once. Expiration, cancellation and a full queue deny execution. Requesting changes stops the original invocation and the host submits the edited input as a new invocation for validation and review. A configured tool timeout includes the time spent waiting for the reviewer.
+
+Policy callbacks receive detached copies of validated input. Guarded inputs must support structured cloning and cannot contain shared memory. Proposal details are available through the reviewer-authorized read API. Audit history stores request and outcome metadata and the existing tool traces without including inputs, outputs or exception messages. The host supplies authenticated actor and reviewer IDs and may forward audit events to its own retention system.
+
+The approval queue lives in one server process and is discarded on restart. Route the caller and the review handler to the same instance. For durable approvals across processes or restarts, use a host-managed execution and storage model. Cancelling a call can prevent a pending handler from starting and signals running handlers, while external effects that already occurred remain the responsibility of the host.

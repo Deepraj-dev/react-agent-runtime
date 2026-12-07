@@ -132,7 +132,17 @@ export function createToolRegistry<
         else if (context.effect !== "read-only") throw denied;
 
         signal.throwIfAborted();
-        if (tool.metadata.requiresApproval) {
+        let requiresApproval = tool.metadata.requiresApproval;
+        if (!requiresApproval && options.requiresApproval) {
+          try {
+            requiresApproval = await options.requiresApproval(authorization);
+            if (typeof requiresApproval !== "boolean") throw denied;
+          } catch {
+            throw denied;
+          }
+        }
+        signal.throwIfAborted();
+        if (requiresApproval) {
           const required = new ToolError(
             "approval-required",
             "Tool execution requires validated approval.",

@@ -187,6 +187,9 @@ importers:
       '@react-agent-runtime/generative-ui':
         specifier: workspace:^
         version: link:packages/generative-ui
+      '@react-agent-runtime/guardrails':
+        specifier: workspace:^
+        version: link:packages/guardrails
       '@react-agent-runtime/langgraph':
         specifier: workspace:^
         version: link:packages/adapters/langgraph
@@ -363,6 +366,12 @@ importers:
       react:
         specifier: 19.2.8
         version: 19.2.8
+
+  packages/guardrails:
+    dependencies:
+      '@react-agent-runtime/tools':
+        specifier: workspace:^
+        version: link:../tools
 
   packages/memory:
     dependencies:

@@ -39,6 +39,11 @@ const packages = [
     load: () => import("@react-agent-runtime/tools"),
   },
   {
+    name: "guardrails",
+    entry: import.meta.resolve("@react-agent-runtime/guardrails"),
+    load: () => import("@react-agent-runtime/guardrails"),
+  },
+  {
     name: "generative-ui",
     entry: import.meta.resolve("@react-agent-runtime/generative-ui"),
     load: () => import("@react-agent-runtime/generative-ui"),

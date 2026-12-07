@@ -65,6 +65,7 @@ export type ToolTraceEvent = {
 
 export interface ToolRegistryOptions {
   readonly authorize?: ToolPolicy;
+  readonly requiresApproval?: ToolPolicy;
   readonly validateApproval?: ToolPolicy;
   readonly onTrace?: (event: ToolTraceEvent) => void | PromiseLike<void>;
 }

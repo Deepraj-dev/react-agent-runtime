@@ -22,6 +22,7 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/streaming` provides resumable SSE, NDJSON Fetch, and WebSocket transport readers.
 - `packages/providers` provides provider contracts, model routing, and deterministic mocks.
 - `packages/tools` provides typed tool registration, validation, execution, and tracing.
+- `packages/guardrails` adds conditional tool approvals, reviewer access control, and audit history.
 - `packages/generative-ui` validates structured UI documents and renders registered React components.
 - `packages/workflow` coordinates named steps, agent handoffs, parallel tasks, and checkpoints.
 - `packages/memory` provides scoped conversation history and compaction.
@@ -303,6 +304,57 @@ Use `executeUnknown` for model-generated calls and `listTools` to discover input
 To expose tools to an AI SDK model, pass `createAiSdkTools(tools, { allow: ["double"] })` as the SDK's `tools` value. For orchestration, use the registry with normal async control flow. Tool timeouts and cancellation abort the handler's signal. Handlers need to cooperate to stop work already in progress.
 
 See the [tool execution decision record](docs/adr/0009-tool-execution.md) for policy ordering, retries, and trace details.
+
+## Review tool calls before execution
+
+Create the guardrails and tool registry together in the server application. Keep the instance alive while the caller is waiting for review.
+
+```ts
+import { createToolGuardrails } from "@react-agent-runtime/guardrails";
+import { createToolRegistry, defineTool } from "@react-agent-runtime/tools";
+import { z } from "zod";
+
+const guardrails = createToolGuardrails({
+  authorize: ({ actorId }) => actorId === "editor",
+  requiresApproval: ({ effect }) => effect === "state-changing",
+  canReview: (reviewerId, proposal) =>
+    reviewerId === "supervisor" && proposal.actorId === "editor",
+  ttlMs: 60_000,
+});
+
+const tools = createToolRegistry(
+  {
+    saveDraft: defineTool({
+      description: "Save a draft title.",
+      input: z.object({ title: z.string().min(1) }),
+      output: z.string(),
+      effect: "state-changing",
+      execute: ({ title }) => title,
+    }),
+  },
+  guardrails.registryOptions,
+);
+
+export function submitDraft(actorId: string, title: string) {
+  return tools.execute("saveDraft", { title }, { actorId });
+}
+
+export function getDraftProposal(reviewerId: string, approvalId: string) {
+  return guardrails.readProposal(reviewerId, approvalId);
+}
+
+export function reviewDraft(
+  reviewerId: string,
+  approvalId: string,
+  decision: "approved" | "rejected" | "changes-requested",
+) {
+  return guardrails.decide(reviewerId, approvalId, decision);
+}
+```
+
+In an application, the actor's request and the review handler run independently. Derive the actor and reviewer IDs from your server session. Use `listPending(reviewerId)` to find proposals the reviewer can access. Show the proposed input before asking for a decision. To build a review form, use the tool's raw input schema from `listTools()`. Use `changes-requested` to stop the original call, then submit the edited input as a new, independently reviewed call. Keep `history()` on the server, or forward metadata to your audit sink with `onAudit`.
+
+The [guardrails decision record](docs/adr/0015-human-review-and-guardrails.md) describes the lifecycle and deployment boundaries.
 
 ## Render structured UI
 
