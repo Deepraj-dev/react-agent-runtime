@@ -21,7 +21,10 @@ test("opens the mobile docs menu without moving the article", async ({
     page.getByRole("heading", { name: "Full Next.js project", exact: true }),
   ).toBeVisible();
   await expect(exampleLink).toBeHidden();
-  await page.getByText("app/api/assistant/route.ts", { exact: true }).click();
+  await page
+    .locator("summary")
+    .filter({ hasText: "app/api/assistant/route.ts" })
+    .click();
   await expect(
     page.getByLabel("app/api/assistant/route.ts code sample"),
   ).toContainText("createAgentRuntime");
