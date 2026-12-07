@@ -1,3 +1,5 @@
+import { AgentDemo } from "./agent-demo";
+
 export default function HomePage() {
   return (
     <main>
@@ -6,10 +8,7 @@ export default function HomePage() {
         Open-source TypeScript infrastructure for building AI agents into React
         applications.
       </p>
-      <p>
-        The workspace includes the core runtime and state store. React bindings
-        are planned for a later stage.
-      </p>
+      <AgentDemo />
     </main>
   );
 }

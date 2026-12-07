@@ -17,7 +17,7 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 ## Workspace
 
 - `packages/core` owns the framework-independent runtime.
-- `packages/react` is the React 19 client entry point.
+- `packages/react` provides a React 19 provider and typed agent hooks.
 - `packages/state` provides immutable application snapshots and agent run state.
 - `apps/docs` is the Next.js documentation app.
 - `tests` verifies the compiled library entry points.
@@ -77,3 +77,52 @@ Use `setState` for confirmed updates and `batch` to group notifications from syn
 To track an agent run, create a separate `createRunStore()` for each runtime and subscribe before starting runs. Pass each core lifecycle event to `runStore.applyEvent(event)`. A selector such as `(state) => selectRun(state, runId)` observes one run.
 
 See the [state decision record](docs/adr/0005-state-snapshots-and-transactions.md) for transaction ordering and event handling.
+
+## Bind an agent to React
+
+Create one bindings factory at module scope. Share its provider and hooks across your app. Create a stable client per app instance.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { createMockAgent } from "@react-agent-runtime/core";
+import {
+  createAgentBindings,
+  createAgentClient,
+} from "@react-agent-runtime/react";
+
+const { AgentProvider, useAgent } = createAgentBindings<
+  "assistant",
+  string,
+  string
+>();
+
+function AssistantButton() {
+  const { status, execute } = useAgent("assistant");
+
+  return (
+    <button type="button" onClick={() => execute("Hello")}>
+      Run assistant ({status})
+    </button>
+  );
+}
+
+export function Assistant() {
+  const [client] = useState(() =>
+    createAgentClient<"assistant", string, string>({
+      agents: { assistant: createMockAgent("Hello from the mock agent.") },
+    }),
+  );
+
+  return (
+    <AgentProvider client={client}>
+      <AssistantButton />
+    </AgentProvider>
+  );
+}
+```
+
+`execute()` returns a run handle with a typed `result` promise. The hook follows its latest run and exposes `cancel()` for that run. Use `useAgentState(runId)` for a particular run, `useAgentSelector(selector, equals?)` for derived state, and `useAgentEvents(listener)` for events delivered while the hook is subscribed.
+
+In Next.js, create the provider and client inside a Client Component. The docs homepage includes a working mock example. See the [React bindings decision record](docs/adr/0006-react-bindings.md) for the provider and hydration boundaries.

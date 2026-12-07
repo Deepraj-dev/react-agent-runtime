@@ -19,7 +19,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@react-agent-runtime/core": "workspace:^"
+    "@react-agent-runtime/core": "workspace:^",
+    "@react-agent-runtime/state": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.0.0"

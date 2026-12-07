@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter @react-agent-runtime/docs dev",
+    "dev": "turbo run build --filter=@react-agent-runtime/docs^... && pnpm --filter @react-agent-runtime/docs dev",
     "build": "turbo run build",
     "lint": "eslint .",
     "format:check": "prettier --check .",
@@ -21,9 +21,14 @@
     "@react-agent-runtime/core": "workspace:^",
     "@react-agent-runtime/react": "workspace:^",
     "@react-agent-runtime/state": "workspace:^",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.3",
     "@types/node": "24.13.3",
     "eslint": "10.10.0",
+    "jsdom": "30.0.1",
     "prettier": "3.9.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
     "turbo": "2.10.12",
     "typescript": "5.9.3",
     "typescript-eslint": "8.69.0",
