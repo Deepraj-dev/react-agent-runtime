@@ -20,6 +20,7 @@
     "@eslint/js": "9.39.5",
     "@react-agent-runtime/core": "workspace:^",
     "@react-agent-runtime/react": "workspace:^",
+    "@react-agent-runtime/state": "workspace:^",
     "@types/node": "24.13.3",
     "eslint": "10.10.0",
     "prettier": "3.9.6",

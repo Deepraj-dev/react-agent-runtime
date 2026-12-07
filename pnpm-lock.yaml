@@ -175,6 +175,9 @@ importers:
       '@react-agent-runtime/react':
         specifier: workspace:^
         version: link:packages/react
+      '@react-agent-runtime/state':
+        specifier: workspace:^
+        version: link:packages/state
       '@types/node':
         specifier: 24.13.3
         version: 24.13.3
@@ -230,6 +233,12 @@ importers:
       react:
         specifier: 19.2.8
         version: 19.2.8
+
+  packages/state:
+    dependencies:
+      '@react-agent-runtime/core':
+        specifier: workspace:^
+        version: link:../core
 
 packages:
 

@@ -7,8 +7,8 @@ export default function HomePage() {
         applications.
       </p>
       <p>
-        The core runtime is available in the workspace. React bindings are
-        planned for a later stage.
+        The workspace includes the core runtime and state store. React bindings
+        are planned for a later stage.
       </p>
     </main>
   );

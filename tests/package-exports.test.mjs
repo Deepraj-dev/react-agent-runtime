@@ -13,6 +13,11 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/react"),
     load: () => import("@react-agent-runtime/react"),
   },
+  {
+    name: "state",
+    entry: import.meta.resolve("@react-agent-runtime/state"),
+    load: () => import("@react-agent-runtime/state"),
+  },
 ];
 
 describe("workspace build artifacts", () => {
