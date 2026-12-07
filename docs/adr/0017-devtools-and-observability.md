@@ -1,0 +1,9 @@
+# ADR 0017 — Record metadata and replay run events
+
+DevTools subscribes to the existing runtime lifecycle and accepts tool, workflow, and guardrails observations through their public callbacks. Consumers supply provider usage, prompt and context counts, retrieval and citation counts, state change counts, and render measurements using the package's opt-in collectors. The recorder uses one runtime's run ID namespace. Use distinct source labels when recording from several tool registries.
+
+The persisted event format uses a versioned set of recognized event types, numeric measurements and generated aliases. The recorder omits request and response content, prompt text, state values, files, citation quotes, errors and credential fields. Original IDs are held in memory to correlate events and are released when recording stops. The host can avoid supplying observations for sensitive workloads. The timeline uses relative clock readings and retains its initial events when the configured limit is reached. Imports reject unknown fields, invalid order, and oversized recordings.
+
+Replay walks the selected prefix through the existing run-state reducer. It recreates the visible runtime lifecycle state for runs captured from startup. Application-state diffs are represented as counts of changed top-level fields. Replay never invokes a provider, tool, or workflow. Open or partial runs retain their last recorded lifecycle state.
+
+The React client entry point reads stable snapshots with `useSyncExternalStore` and displays a bounded timeline page at the current replay position. The OpenTelemetry bridge is a separate entry point that subscribes to live events, creates run, tool and workflow spans, and closes unfinished spans on recorder stop or disposal. The host owns tracer configuration, sampling and export. [OpenTelemetry JavaScript instrumentation](https://opentelemetry.io/docs/languages/js/instrumentation/)

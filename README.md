@@ -36,6 +36,7 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/adapters/mcp` connects to host-configured MCP servers and registers allowlisted remote tools.
 - `packages/adapters/ag-ui` validates AG-UI events and projects run and state updates.
 - `packages/adapters/a2a` connects host-configured A2A peers to runtime agents.
+- `packages/devtools` records runtime events and metrics, replays run state, and exposes optional React and OpenTelemetry integrations.
 - `apps/docs` is the Next.js documentation app.
 - `tests` verifies the compiled library entry points.
 - `docs` contains the [architecture](docs/architecture.md) and [decision records](docs/adr).
@@ -451,6 +452,41 @@ const runtime = createAgentRuntime({ agents: { notes: peer.agent } });
 Run the agent with an SDK `SendMessageRequest`. Its result carries the remote message or task. Use `getTask`, `cancelTask`, or the adapter's stream methods to manage a remote task and read its artifacts.
 
 See [the protocol adapter decision record](docs/adr/0016-ai-protocol-adapters.md) for the integration boundaries and upstream references.
+
+## Inspect and replay agent runs
+
+The mock agent demo includes a live DevTools panel. Its run filter and replay slider work with live and imported recordings.
+
+```ts
+import { createAgentRuntime, createMockAgent } from "@react-agent-runtime/core";
+import {
+  createDevToolsRecorder,
+  exportRecording,
+  importRecording,
+  replayRecording,
+} from "@react-agent-runtime/devtools";
+
+const runtime = createAgentRuntime({
+  agents: { assistant: createMockAgent("Hello from the mock agent") },
+});
+const recorder = createDevToolsRecorder({ maxEntries: 2_000 });
+const detach = runtime.subscribe(recorder.recordRun);
+
+await runtime.run("assistant", "Start").result;
+
+detach();
+recorder.stop();
+const exported = exportRecording(recorder.getSnapshot());
+const recording = importRecording(exported);
+const state = replayRecording(recording);
+```
+
+- Add `<DevToolsPanel recorder={recorder} />` for a live view or pass `recording={recording}` to inspect an exported session. Import both `DevToolsPanel` and the optional `DevToolsProfiler` from `@react-agent-runtime/devtools/react`.
+- Connect `recordTool` to a registry's tool trace callback, `recordAudit` to a guardrails audit callback, and `recordWorkflow` to a workflow runner's event callback. Guardrails already carry tool traces, so use one trace source per registry. Wrap callbacks for multiple registries with a distinct `source` argument.
+- Use `recordUsage` with provider token usage and optional prices. Pass composed prompts to `recordPrompt`, passages and citations to `recordRetrieval`, and state snapshots to `recordStateChange`. Use `recordMetric("stream-characters", chunk.length, runId)` when consuming text chunks and `recordTransaction` at transaction boundaries.
+- After configuring an OpenTelemetry tracer provider in the host, call `attachOpenTelemetry(recorder)` from `@react-agent-runtime/devtools/opentelemetry`. Attach before starting a run and call the returned disposer during teardown.
+
+Recordings contain anonymized identifiers, lifecycle events, and numeric summaries. Replay reconstructs run state through any timeline position without making provider calls or rerunning tools. See [the DevTools decision record](docs/adr/0017-devtools-and-observability.md).
 
 ## Render structured UI
 

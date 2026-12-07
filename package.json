@@ -24,6 +24,7 @@
     "@react-agent-runtime/ai-sdk": "workspace:^",
     "@react-agent-runtime/context": "workspace:^",
     "@react-agent-runtime/core": "workspace:^",
+    "@react-agent-runtime/devtools": "workspace:^",
     "@react-agent-runtime/form-studio": "workspace:^",
     "@react-agent-runtime/generative-ui": "workspace:^",
     "@react-agent-runtime/guardrails": "workspace:^",

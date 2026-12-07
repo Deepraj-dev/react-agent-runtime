@@ -1,11 +1,13 @@
 "use client";
 
 import { createMockAgent } from "@react-agent-runtime/core";
+import { createDevToolsRecorder } from "@react-agent-runtime/devtools";
+import { DevToolsPanel } from "@react-agent-runtime/devtools/react";
 import {
   createAgentBindings,
   createAgentClient,
 } from "@react-agent-runtime/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const { AgentProvider, useAgent } = createAgentBindings<
   "assistant",
@@ -36,15 +38,18 @@ function DemoControls() {
 }
 
 export function AgentDemo() {
+  const [recorder] = useState(createDevToolsRecorder);
   const [client] = useState(() =>
     createAgentClient<"assistant", string, string>({
       agents: { assistant: createMockAgent("Hello from the mock agent.") },
     }),
   );
+  useEffect(() => client.subscribe(recorder.recordRun), [client, recorder]);
 
   return (
     <AgentProvider client={client}>
       <DemoControls />
+      <DevToolsPanel recorder={recorder} />
     </AgentProvider>
   );
 }

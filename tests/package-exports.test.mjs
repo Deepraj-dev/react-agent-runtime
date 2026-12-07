@@ -4,6 +4,21 @@ import { describe, expect, it } from "vitest";
 
 const packages = [
   {
+    name: "devtools",
+    entry: import.meta.resolve("@react-agent-runtime/devtools"),
+    load: () => import("@react-agent-runtime/devtools"),
+  },
+  {
+    name: "devtools React inspector",
+    entry: import.meta.resolve("@react-agent-runtime/devtools/react"),
+    load: () => import("@react-agent-runtime/devtools/react"),
+  },
+  {
+    name: "devtools OpenTelemetry bridge",
+    entry: import.meta.resolve("@react-agent-runtime/devtools/opentelemetry"),
+    load: () => import("@react-agent-runtime/devtools/opentelemetry"),
+  },
+  {
     name: "a2a",
     entry: import.meta.resolve("@react-agent-runtime/a2a"),
     load: () => import("@react-agent-runtime/a2a"),
@@ -114,7 +129,7 @@ describe("workspace build artifacts", () => {
   for (const { name, entry, load } of packages) {
     it(`loads the ${name} ESM package and emits its declaration file`, async () => {
       await expect(load()).resolves.toBeDefined();
-      expect(entry).toMatch(/\/dist\/(index|react)\.js$/);
+      expect(entry).toMatch(/\/dist\/(index|react|opentelemetry)\.js$/);
 
       const declaration = new URL(entry.replace(/\.js$/, ".d.ts"));
       expect(readFileSync(declaration, "utf8").trim()).toBeTruthy();
@@ -126,6 +141,7 @@ describe("workspace build artifacts", () => {
       "@react-agent-runtime/react",
       "@react-agent-runtime/generative-ui/react",
       "@react-agent-runtime/form-studio",
+      "@react-agent-runtime/devtools/react",
     ]) {
       const entry = import.meta.resolve(specifier);
       const source = readFileSync(new URL(entry), "utf8");

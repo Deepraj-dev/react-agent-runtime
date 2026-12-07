@@ -13,6 +13,7 @@ import {
   render,
   renderHook,
   screen,
+  within,
 } from "@testing-library/react";
 import { createElement, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -309,13 +310,18 @@ describe("React agent bindings", () => {
 
 it("runs the docs mock demo from its button and renders the result", async () => {
   render(createElement(AgentDemo));
-  expect(screen.getByRole("status").textContent).toBe("idle");
+  const demo = within(screen.getByRole("region", { name: "Mock agent demo" }));
+  expect(demo.getByRole("status").textContent).toBe("idle");
 
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Run mock agent" }));
+    fireEvent.click(demo.getByRole("button", { name: "Run mock agent" }));
   });
 
-  expect(screen.getByRole("status").textContent).toBe(
+  expect(demo.getByRole("status").textContent).toBe(
     "completed. Hello from the mock agent.",
   );
+  const devtools = within(
+    screen.getByRole("region", { name: "Agent DevTools" }),
+  );
+  expect(devtools.getByText(/run\.completed/)).toBeTruthy();
 });
