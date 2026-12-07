@@ -187,6 +187,9 @@ importers:
       '@react-agent-runtime/langgraph':
         specifier: workspace:^
         version: link:packages/adapters/langgraph
+      '@react-agent-runtime/markdown-rag':
+        specifier: workspace:^
+        version: link:packages/adapters/markdown-rag
       '@react-agent-runtime/memory':
         specifier: workspace:^
         version: link:packages/memory
@@ -196,6 +199,9 @@ importers:
       '@react-agent-runtime/react':
         specifier: workspace:^
         version: link:packages/react
+      '@react-agent-runtime/retrieval':
+        specifier: workspace:^
+        version: link:packages/retrieval
       '@react-agent-runtime/state':
         specifier: workspace:^
         version: link:packages/state
@@ -303,6 +309,12 @@ importers:
         specifier: workspace:^
         version: link:../../workflow
 
+  packages/adapters/markdown-rag:
+    dependencies:
+      '@react-agent-runtime/retrieval':
+        specifier: workspace:^
+        version: link:../../retrieval
+
   packages/context:
     dependencies:
       '@react-agent-runtime/memory':
@@ -341,6 +353,9 @@ importers:
       '@react-agent-runtime/core':
         specifier: workspace:^
         version: link:../core
+      '@react-agent-runtime/retrieval':
+        specifier: workspace:^
+        version: link:../retrieval
       '@react-agent-runtime/state':
         specifier: workspace:^
         version: link:../state
@@ -351,6 +366,15 @@ importers:
       react:
         specifier: 19.2.8
         version: 19.2.8
+
+  packages/retrieval:
+    dependencies:
+      '@react-agent-runtime/context':
+        specifier: workspace:^
+        version: link:../context
+      '@react-agent-runtime/memory':
+        specifier: workspace:^
+        version: link:../memory
 
   packages/state:
     dependencies:

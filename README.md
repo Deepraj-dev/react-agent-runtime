@@ -1,6 +1,6 @@
 # React Agent Runtime
 
-An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, workflow orchestration, session memory, prompt composition, and a Next.js App Router documentation shell.
+An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, workflow orchestration, session memory, prompt composition, knowledge retrieval, and a Next.js App Router documentation shell.
 
 ## Local development
 
@@ -26,6 +26,8 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/workflow` coordinates named steps, agent handoffs, parallel tasks, and checkpoints.
 - `packages/memory` provides scoped conversation history and compaction.
 - `packages/context` provides dynamic context sources and budgeted prompt composition.
+- `packages/retrieval` provides knowledge contracts, source locations, and prompt preparation.
+- `packages/adapters/markdown-rag` adapts Markdown RAG Toolkit search and cited answers.
 - `packages/adapters/langgraph` adapts a host-supplied compiled graph to a workflow step.
 - `packages/adapters/ai-sdk` connects server-configured Vercel AI SDK models.
 - `apps/docs` is the Next.js documentation app.
@@ -360,3 +362,39 @@ const prompt = composePrompt({
 Use the result's `system` and `prompt` fields with the model registry. Supply a tokenizer through `countTokens` for model-specific counting and set the provider's output limit separately. Use `memory.compact` with an app-supplied summary function, `deleteEntry` to remove one entry, and `clear` to erase a session.
 
 In-memory storage is useful for local execution. Use the storage adapter only for appropriate non-sensitive browser data, or implement the memory adapter contract for a server database. See the [memory and context decision record](docs/adr/0012-memory-and-context.md) for retention and token-budget behavior.
+
+## Retrieve from Markdown sources
+
+Build a Markdown index with Markdown RAG Toolkit and configure the same embedding model for indexing and search. Configure the toolkit inside a Node.js server module.
+
+```ts
+import { ask, search } from "markdown-rag-toolkit";
+import {
+  createMarkdownRagAnswerProvider,
+  createMarkdownRagProvider,
+} from "@react-agent-runtime/markdown-rag";
+import { askKnowledge, searchKnowledge } from "@react-agent-runtime/retrieval";
+
+const indexPath = ".mdrag/index.json";
+const searchProvider = createMarkdownRagProvider(
+  (query, { topK, abortSignal }) =>
+    search(query, { indexPath, topK, ...(abortSignal && { abortSignal }) }),
+);
+const answerProvider = createMarkdownRagAnswerProvider(
+  (query, { abortSignal }) =>
+    ask(query, { indexPath, ...(abortSignal && { abortSignal }) }),
+);
+
+const question = { query: "How do retries work?" };
+const passages = await searchKnowledge(searchProvider, {
+  ...question,
+  limit: 3,
+});
+const answer = await askKnowledge(answerProvider, question);
+```
+
+Passages carry the source path, heading hierarchy, and line range. Answers carry the toolkit's verified quotes and citation numbers. Use `prepareKnowledgePrompt` when you want to use the runtime's model registry to generate text from retrieved evidence. It returns the budgeted prompt and the passages actually included in it.
+
+In React, `useKnowledgeSearch(provider)` exposes `search`, `passages`, `state`, and `cancel`. `useKnowledgeAnswer(provider)` exposes `ask`, `citations`, `state`, and `cancel`. A browser provider can call your application's server endpoint. Render source paths and quotes as text, and resolve any links through the host's document routing policy.
+
+See the [retrieval decision record](docs/adr/0013-knowledge-retrieval.md) for filtering, prompt budgeting, and server ownership.

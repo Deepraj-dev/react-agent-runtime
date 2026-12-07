@@ -68,6 +68,16 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/context"),
     load: () => import("@react-agent-runtime/context"),
   },
+  {
+    name: "retrieval",
+    entry: import.meta.resolve("@react-agent-runtime/retrieval"),
+    load: () => import("@react-agent-runtime/retrieval"),
+  },
+  {
+    name: "markdown-rag",
+    entry: import.meta.resolve("@react-agent-runtime/markdown-rag"),
+    load: () => import("@react-agent-runtime/markdown-rag"),
+  },
 ];
 
 describe("workspace build artifacts", () => {

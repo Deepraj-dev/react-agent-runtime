@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "@react-agent-runtime/core": "workspace:^",
-    "@react-agent-runtime/state": "workspace:^"
+    "@react-agent-runtime/state": "workspace:^",
+    "@react-agent-runtime/retrieval": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.0.0"
