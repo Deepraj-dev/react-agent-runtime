@@ -34,7 +34,7 @@ export const getNextJsExampleFiles = cache(() =>
 
 const quickstart = `## Set up the workspace
 
-The packages are currently private to the repository. Use Node.js 24 or newer and pnpm 12.10.1.
+Build the runtime packages from the workspace while the first npm release is pending. Use Node.js 24 or newer and pnpm 12.10.1.
 
 \`\`\`sh
 git clone https://github.com/Deepraj-dev/react-agent-runtime.git

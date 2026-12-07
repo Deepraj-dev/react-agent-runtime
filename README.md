@@ -57,7 +57,7 @@ pnpm benchmark
 - `tests` verifies the compiled library entry points.
 - `docs` contains the [architecture](docs/architecture.md) and [decision records](docs/adr).
 
-Packages are private during development.
+The library packages are prepared for the first npm release. Follow the [release guide](docs/releasing.md) for package verification and publishing.
 
 ## Use React Statelane and Form Studio Kit
 

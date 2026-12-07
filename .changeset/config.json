@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [
+    [
+      "@react-agent-runtime/a2a",
+      "@react-agent-runtime/ag-ui",
+      "@react-agent-runtime/ai-sdk",
+      "@react-agent-runtime/context",
+      "@react-agent-runtime/core",
+      "@react-agent-runtime/devtools",
+      "@react-agent-runtime/form-studio",
+      "@react-agent-runtime/generative-ui",
+      "@react-agent-runtime/guardrails",
+      "@react-agent-runtime/langgraph",
+      "@react-agent-runtime/markdown-rag",
+      "@react-agent-runtime/mcp",
+      "@react-agent-runtime/memory",
+      "@react-agent-runtime/providers",
+      "@react-agent-runtime/react",
+      "@react-agent-runtime/retrieval",
+      "@react-agent-runtime/state",
+      "@react-agent-runtime/statelane",
+      "@react-agent-runtime/streaming",
+      "@react-agent-runtime/tools",
+      "@react-agent-runtime/workflow"
+    ]
+  ],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "privatePackages": false
+}

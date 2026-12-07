@@ -120,3 +120,21 @@ test("navigates the public site, searches docs, and reviews a mock action", asyn
     "Saved locally: Stage 17 release notes",
   );
 });
+
+for (const path of ["/", "/docs/nextjs-example"]) {
+  test(`checks WCAG A and AA rules on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await expect(page.getByRole("main")).toBeVisible();
+
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      violations.map(({ id, nodes }) => ({
+        id,
+        nodes: nodes.map(({ target }) => target),
+      })),
+    ).toEqual([]);
+  });
+}

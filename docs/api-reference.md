@@ -1,6 +1,6 @@
 # API reference
 
-Import public APIs from the `@react-agent-runtime/*` workspace packages. They are private to this repository while npm publishing is pending. Start with the [workspace setup](/docs/quickstart) or browse the [package source](https://github.com/Deepraj-dev/react-agent-runtime/tree/main/packages).
+Import public APIs from the `@react-agent-runtime/*` workspace packages. The first npm release is pending. Start with the [workspace setup](/docs/quickstart) or browse the [package source](https://github.com/Deepraj-dev/react-agent-runtime/tree/main/packages).
 
 ## Runtime and React
 

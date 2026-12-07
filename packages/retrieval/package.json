@@ -1,12 +1,12 @@
 {
   "name": "@react-agent-runtime/retrieval",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "exports": {
     ".": {
@@ -21,5 +21,16 @@
   "dependencies": {
     "@react-agent-runtime/context": "workspace:^",
     "@react-agent-runtime/memory": "workspace:^"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Deepraj-dev/react-agent-runtime.git",
+    "directory": "packages/retrieval"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
