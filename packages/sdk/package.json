@@ -1,0 +1,163 @@
+{
+  "name": "react-agent-runtime",
+  "version": "0.1.0",
+  "description": "React Agent Runtime SDK for building and observing AI agents in React applications",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./a2a": {
+      "types": "./dist/a2a.d.ts",
+      "import": "./dist/a2a.js"
+    },
+    "./ag-ui": {
+      "types": "./dist/ag-ui.d.ts",
+      "import": "./dist/ag-ui.js"
+    },
+    "./ai-sdk": {
+      "browser": null,
+      "types": "./dist/ai-sdk.d.ts",
+      "node": {
+        "import": "./dist/ai-sdk.js"
+      },
+      "default": null
+    },
+    "./form-studio": {
+      "types": "./dist/form-studio.d.ts",
+      "import": "./dist/form-studio.js"
+    },
+    "./langgraph": {
+      "types": "./dist/langgraph.d.ts",
+      "import": "./dist/langgraph.js"
+    },
+    "./markdown-rag": {
+      "types": "./dist/markdown-rag.d.ts",
+      "import": "./dist/markdown-rag.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js"
+    },
+    "./statelane": {
+      "types": "./dist/statelane.d.ts",
+      "import": "./dist/statelane.js"
+    },
+    "./context": {
+      "types": "./dist/context.d.ts",
+      "import": "./dist/context.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./devtools": {
+      "types": "./dist/devtools.d.ts",
+      "import": "./dist/devtools.js"
+    },
+    "./devtools/react": {
+      "types": "./dist/devtools-react.d.ts",
+      "import": "./dist/devtools-react.js"
+    },
+    "./devtools/opentelemetry": {
+      "types": "./dist/devtools-opentelemetry.d.ts",
+      "import": "./dist/devtools-opentelemetry.js"
+    },
+    "./generative-ui": {
+      "types": "./dist/generative-ui.d.ts",
+      "import": "./dist/generative-ui.js"
+    },
+    "./generative-ui/react": {
+      "types": "./dist/generative-ui-react.d.ts",
+      "import": "./dist/generative-ui-react.js"
+    },
+    "./guardrails": {
+      "types": "./dist/guardrails.d.ts",
+      "import": "./dist/guardrails.js"
+    },
+    "./memory": {
+      "types": "./dist/memory.d.ts",
+      "import": "./dist/memory.js"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.ts",
+      "import": "./dist/providers.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./retrieval": {
+      "types": "./dist/retrieval.d.ts",
+      "import": "./dist/retrieval.js"
+    },
+    "./state": {
+      "types": "./dist/state.d.ts",
+      "import": "./dist/state.js"
+    },
+    "./streaming": {
+      "types": "./dist/streaming.d.ts",
+      "import": "./dist/streaming.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "import": "./dist/tools.js"
+    },
+    "./workflow": {
+      "types": "./dist/workflow.d.ts",
+      "import": "./dist/workflow.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@react-agent-runtime/a2a": "workspace:^",
+    "@react-agent-runtime/ag-ui": "workspace:^",
+    "@react-agent-runtime/ai-sdk": "workspace:^",
+    "@react-agent-runtime/context": "workspace:^",
+    "@react-agent-runtime/core": "workspace:^",
+    "@react-agent-runtime/devtools": "workspace:^",
+    "@react-agent-runtime/form-studio": "workspace:^",
+    "@react-agent-runtime/generative-ui": "workspace:^",
+    "@react-agent-runtime/guardrails": "workspace:^",
+    "@react-agent-runtime/langgraph": "workspace:^",
+    "@react-agent-runtime/markdown-rag": "workspace:^",
+    "@react-agent-runtime/mcp": "workspace:^",
+    "@react-agent-runtime/memory": "workspace:^",
+    "@react-agent-runtime/providers": "workspace:^",
+    "@react-agent-runtime/react": "workspace:^",
+    "@react-agent-runtime/retrieval": "workspace:^",
+    "@react-agent-runtime/state": "workspace:^",
+    "@react-agent-runtime/statelane": "workspace:^",
+    "@react-agent-runtime/streaming": "workspace:^",
+    "@react-agent-runtime/tools": "workspace:^",
+    "@react-agent-runtime/workflow": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "react": "19.2.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Deepraj-dev/react-agent-runtime.git",
+    "directory": "packages/sdk"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

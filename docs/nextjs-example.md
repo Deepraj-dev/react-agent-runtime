@@ -1,12 +1,41 @@
 # Full Next.js project
 
-Build a streaming assistant with a React form, a Next.js API route, and an OpenAI model connected through React Agent Runtime. The example is in [examples/nextjs-assistant](examples/nextjs-assistant) and uses the runtime packages from this workspace.
+Build a streaming assistant with a React form, a Next.js API route, and an OpenAI model connected through React Agent Runtime. The source is in [examples/nextjs-assistant](examples/nextjs-assistant).
 
-## Run the project
+To use only the modules your app needs, see the [individual package examples](/docs/nextjs-packages).
 
-Use Node.js 24 or newer and pnpm 12.10.1. From the repository root:
+## Run with npm
+
+Use Node.js 24 or newer. Create a TypeScript App Router app with npm:
 
 ```sh
+npx create-next-app@16.4.5 streaming-assistant --ts --app --use-npm --no-src-dir --no-tailwind --no-cache-components --yes
+cd streaming-assistant
+```
+
+Install the SDK, OpenAI adapter, and Zod. In an existing Next.js App Router project, start here:
+
+```sh
+npm install react-agent-runtime @ai-sdk/openai@4.0.130 zod@4.6.6
+```
+
+Copy the example's `app/layout.tsx`, `app/page.tsx`, `app/styles.css`, and `app/api/assistant/route.ts` from the **Project files** section below into your app. If your project uses `src/app`, put them there. Use the `package.json` and TypeScript configuration created by your Next.js project.
+
+Create `.env.local` at the project root using the example's environment file. Set `OPENAI_API_KEY` and `OPENAI_TEXT_MODEL`.
+
+```sh
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000), send a prompt, and watch the response stream. **Stop** cancels the request and keeps the text already displayed.
+
+## Run from the repository
+
+Use Node.js 24 or newer and pnpm 12.10.1.
+
+```sh
+git clone https://github.com/Deepraj-dev/react-agent-runtime.git
+cd react-agent-runtime
 pnpm install --frozen-lockfile
 cp examples/nextjs-assistant/.env.example examples/nextjs-assistant/.env.local
 ```
@@ -32,4 +61,4 @@ This local example uses your provider account. Add authentication and per-user r
 
 ## Project files
 
-Each file below shows the source used by the runnable workspace example. Next.js generates `next-env.d.ts` on the first build or dev start.
+Use these application and environment files with either setup. Next.js generates `next-env.d.ts` on the first build or dev start.

@@ -32,7 +32,10 @@ const releaseVersion = process.argv[2];
 const scratch = mkdtempSync(join(tmpdir(), "react-agent-runtime-pack-"));
 try {
   for (const { manifest, directory } of packages.values()) {
-    assert.ok(manifest.name.startsWith("@react-agent-runtime/"));
+    assert.match(
+      manifest.name,
+      /^(?:react-agent-runtime|@react-agent-runtime\/[\w-]+)$/,
+    );
     assert.equal(manifest.type, "module", manifest.name);
     assert.notEqual(manifest.private, true, manifest.name);
     assert.equal(manifest.publishConfig?.access, "public", manifest.name);
@@ -40,7 +43,7 @@ try {
     if (releaseVersion)
       assert.equal(manifest.version, releaseVersion, manifest.name);
 
-    const archive = join(scratch, `${manifest.name.split("/")[1]}.tgz`);
+    const archive = join(scratch, `${manifest.name.split("/").at(-1)}.tgz`);
     execFileSync("pnpm", ["pack", "--out", archive, "--silent"], {
       cwd: directory,
     });

@@ -141,3 +141,149 @@ for (const path of ["/", "/docs/nextjs-example"]) {
     ).toEqual([]);
   });
 }
+
+test("switches between npm and repository setup without showing both", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const slug of ["quickstart", "nextjs-example"]) {
+    await page.goto(`/docs/${slug}`);
+    const npmTab = page.getByRole("tab", { name: "Install with npm" });
+    const repoTab = page.getByRole("tab", { name: "Clone the repo" });
+    const workspaceFile = page
+      .locator("summary")
+      .filter({ hasText: /^package\.json$/ });
+
+    await expect(npmTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toContainText(
+      "npm install react-agent-runtime",
+    );
+    await expect(page.getByRole("tabpanel")).not.toContainText("pnpm install");
+    await expect(workspaceFile).toBeHidden();
+
+    await npmTab.press("ArrowRight");
+    await expect(repoTab).toBeFocused();
+    await expect(repoTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toContainText(
+      "pnpm install --frozen-lockfile",
+    );
+    await expect(page.getByRole("tabpanel")).not.toContainText(
+      "npm install react-agent-runtime",
+    );
+    if (slug === "nextjs-example") await expect(workspaceFile).toBeVisible();
+
+    await npmTab.click();
+    await expect(npmTab).toHaveAttribute("aria-selected", "true");
+    await expect(workspaceFile).toBeHidden();
+  }
+});
+
+test("package examples stay in the viewport and use only npm instructions", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/docs/nextjs-packages");
+  await expect(
+    page.getByRole("heading", {
+      name: "Next.js package examples",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+  const commands = page
+    .locator("pre")
+    .filter({ hasText: "npm install @react-agent-runtime/" });
+  await expect(commands).toHaveCount(21);
+  await expect(
+    page.locator("pre").filter({ hasText: /pnpm install|git clone/ }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "Protocols and integrations" }).click();
+  await expect(page).toHaveURL(/#protocols-and-integrations$/);
+  await expect(
+    page.getByRole("heading", { name: "MCP", exact: true }),
+  ).toBeVisible();
+  expect(
+    await page
+      .locator("html")
+      .evaluate((html) => html.scrollWidth <= html.clientWidth),
+  ).toBe(true);
+});
+
+for (const path of [
+  "/",
+  "/docs/nextjs-packages",
+  "/docs/api-reference",
+  "/playground",
+]) {
+  test(`keeps the header and content within the viewport on ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+
+    for (const width of [
+      280, 320, 390, 570, 700, 701, 780, 781, 1024, 1440, 2560,
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      const header = await page
+        .locator(".site-header-inner")
+        .evaluate((element) => {
+          const [brand, nav, actions] = Array.from(element.children, (child) =>
+            child.getBoundingClientRect(),
+          );
+          const overlap = (first, second) =>
+            first.left < second.right &&
+            first.right > second.left &&
+            first.top < second.bottom &&
+            first.bottom > second.top;
+          const pieces = element.querySelectorAll(
+            ".search-trigger span, .search-trigger kbd",
+          );
+          const wrapped = Array.from(pieces).some((piece) => {
+            const range = piece.ownerDocument.createRange();
+            range.selectNodeContents(piece);
+            return range.getClientRects().length > 1;
+          });
+          return {
+            overlap:
+              overlap(brand, nav) ||
+              overlap(brand, actions) ||
+              overlap(nav, actions),
+            wrapped,
+            overflow:
+              element.ownerDocument.documentElement.scrollWidth >
+              element.ownerDocument.documentElement.clientWidth,
+          };
+        });
+      expect(header, `Viewport width ${width}`).toEqual({
+        overlap: false,
+        wrapped: false,
+        overflow: false,
+      });
+    }
+  });
+}
+
+test("keeps the search field visible while scrolling results in a short viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 701, height: 320 });
+  await page.goto("/docs/nextjs-packages");
+  await page.getByRole("button", { name: "Search docs" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search documentation" });
+  const input = dialog.getByRole("searchbox");
+  await input.fill("agent");
+  await expect(dialog.getByRole("link").first()).toBeVisible();
+  const results = dialog.locator(".search-results");
+  await expect
+    .poll(() =>
+      results.evaluate(
+        (element) => element.scrollHeight > element.clientHeight,
+      ),
+    )
+    .toBe(true);
+  const before = await input.boundingBox();
+  await results.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  expect((await input.boundingBox())?.y).toBe(before?.y);
+});

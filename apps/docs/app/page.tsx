@@ -91,6 +91,7 @@ const useCases = [
     action: "Read the retrieval guide",
     href: "/docs/retrieval",
     icon: BookOpen,
+    install: "npm install react-agent-runtime markdown-rag-toolkit",
     code: retrievalExample,
     language: "typescript",
     file: "server/search.ts",
@@ -102,6 +103,7 @@ const useCases = [
     action: "See how approvals work",
     href: "/docs/approvals",
     icon: ShieldCheck,
+    install: "npm install react-agent-runtime zod",
     code: approvalExample,
     language: "typescript",
     file: "server/tickets.ts",
@@ -113,6 +115,7 @@ const useCases = [
     action: "Read the generative UI guide",
     href: "/docs/generative-ui",
     icon: Layers3,
+    install: "npm install react-agent-runtime zod",
     code: uiExample,
     language: "tsx",
     file: "request-preview.tsx",
@@ -244,9 +247,13 @@ export default function HomePage() {
           <h2 id="quickstart-title">Connect your own AI model</h2>
           <p>
             This Node.js example uses your OpenAI key and streams a model
-            response through an agent run in the workspace.
+            response through an agent run.
           </p>
           <ol>
+            <li>
+              Install the SDK and OpenAI adapter with{" "}
+              <code>npm install react-agent-runtime @ai-sdk/openai</code>.
+            </li>
             <li>
               Set <code>OPENAI_API_KEY</code> and <code>OPENAI_TEXT_MODEL</code>{" "}
               in your server environment.
@@ -286,6 +293,7 @@ export default function HomePage() {
               action,
               href,
               icon: Icon,
+              install,
               code,
               language,
               file,
@@ -307,6 +315,11 @@ export default function HomePage() {
                     View the {title.toLowerCase()} example
                     <ChevronDown size={16} aria-hidden="true" />
                   </summary>
+                  <CodeSample
+                    code={install}
+                    language="bash"
+                    label="Install dependencies"
+                  />
                   <CodeSample code={code} language={language} label={file} />
                 </details>
               </li>

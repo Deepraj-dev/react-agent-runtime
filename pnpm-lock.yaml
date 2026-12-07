@@ -273,6 +273,9 @@ importers:
       react:
         specifier: 19.2.8
         version: 19.2.8
+      react-agent-runtime:
+        specifier: workspace:^
+        version: link:packages/sdk
       react-dom:
         specifier: 19.2.8
         version: 19.2.8(react@19.2.8)
@@ -382,21 +385,15 @@ importers:
       '@ai-sdk/openai':
         specifier: 4.0.130
         version: 4.0.130(zod@4.6.6)
-      '@react-agent-runtime/ai-sdk':
-        specifier: workspace:^
-        version: link:../../packages/adapters/ai-sdk
-      '@react-agent-runtime/core':
-        specifier: workspace:^
-        version: link:../../packages/core
-      '@react-agent-runtime/providers':
-        specifier: workspace:^
-        version: link:../../packages/providers
       next:
         specifier: 16.4.5
         version: 16.4.5(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@24.13.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react:
         specifier: 19.2.8
         version: 19.2.8
+      react-agent-runtime:
+        specifier: workspace:^
+        version: link:../../packages/sdk
       react-dom:
         specifier: 19.2.8
         version: 19.2.8(react@19.2.8)
@@ -605,6 +602,79 @@ importers:
       '@react-agent-runtime/memory':
         specifier: workspace:^
         version: link:../memory
+
+  packages/sdk:
+    dependencies:
+      '@react-agent-runtime/a2a':
+        specifier: workspace:^
+        version: link:../adapters/a2a
+      '@react-agent-runtime/ag-ui':
+        specifier: workspace:^
+        version: link:../adapters/ag-ui
+      '@react-agent-runtime/ai-sdk':
+        specifier: workspace:^
+        version: link:../adapters/ai-sdk
+      '@react-agent-runtime/context':
+        specifier: workspace:^
+        version: link:../context
+      '@react-agent-runtime/core':
+        specifier: workspace:^
+        version: link:../core
+      '@react-agent-runtime/devtools':
+        specifier: workspace:^
+        version: link:../devtools
+      '@react-agent-runtime/form-studio':
+        specifier: workspace:^
+        version: link:../adapters/form-studio
+      '@react-agent-runtime/generative-ui':
+        specifier: workspace:^
+        version: link:../generative-ui
+      '@react-agent-runtime/guardrails':
+        specifier: workspace:^
+        version: link:../guardrails
+      '@react-agent-runtime/langgraph':
+        specifier: workspace:^
+        version: link:../adapters/langgraph
+      '@react-agent-runtime/markdown-rag':
+        specifier: workspace:^
+        version: link:../adapters/markdown-rag
+      '@react-agent-runtime/mcp':
+        specifier: workspace:^
+        version: link:../adapters/mcp
+      '@react-agent-runtime/memory':
+        specifier: workspace:^
+        version: link:../memory
+      '@react-agent-runtime/providers':
+        specifier: workspace:^
+        version: link:../providers
+      '@react-agent-runtime/react':
+        specifier: workspace:^
+        version: link:../react
+      '@react-agent-runtime/retrieval':
+        specifier: workspace:^
+        version: link:../retrieval
+      '@react-agent-runtime/state':
+        specifier: workspace:^
+        version: link:../state
+      '@react-agent-runtime/statelane':
+        specifier: workspace:^
+        version: link:../adapters/statelane
+      '@react-agent-runtime/streaming':
+        specifier: workspace:^
+        version: link:../streaming
+      '@react-agent-runtime/tools':
+        specifier: workspace:^
+        version: link:../tools
+      '@react-agent-runtime/workflow':
+        specifier: workspace:^
+        version: link:../workflow
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.18
+        version: 19.2.18
+      react:
+        specifier: 19.2.8
+        version: 19.2.8
 
   packages/state:
     dependencies:

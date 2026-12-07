@@ -2,7 +2,7 @@
 
 ## Verify the candidate
 
-The public library packages use a shared version. The first candidate is `0.1.0`. The workspace root, docs, and Next.js assistant are private applications.
+The public `react-agent-runtime` SDK and its scoped packages use a shared version. The first candidate is `0.1.0`. The workspace root, docs, and Next.js assistant are private applications.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -14,6 +14,20 @@ pnpm test:e2e
 ```
 
 The package check runs `pnpm pack` and inspects the archives generated from the compiled libraries. It checks the license, export targets, dependency ranges, and allowed files. Use `pnpm changeset` for later package changes and `pnpm changeset version` to update package versions and changelogs.
+
+## Publish the SDK for the first time
+
+Once the scoped packages at the same version are public, publish the SDK from a clean checkout of `main`:
+
+```sh
+npm whoami
+pnpm build
+pnpm release:verify 0.1.0
+pnpm --filter react-agent-runtime publish --access public
+npm view react-agent-runtime@0.1.0 version
+```
+
+Install `react-agent-runtime@0.1.0` in a fresh React project and try an import from the main entry point and a feature subpath.
 
 ## Stage and approve npm packages
 

@@ -32,9 +32,19 @@ export const getNextJsExampleFiles = cache(() =>
   ),
 );
 
-const quickstart = `## Set up the workspace
+const quickstart = `## Install the SDK
 
-Build the runtime packages from the workspace while the first npm release is pending. Use Node.js 24 or newer and pnpm 12.10.1.
+In an existing React 19 project using Node.js 24 or newer:
+
+\`\`\`sh
+npm install react-agent-runtime
+\`\`\`
+
+Use the main entry point for the runtime and React bindings. Import feature modules from subpaths such as \`react-agent-runtime/tools\` and \`react-agent-runtime/workflow\`.
+
+## Set up the workspace
+
+To develop the library or run the documentation site locally, use Node.js 24 or newer and pnpm 12.10.1.
 
 \`\`\`sh
 git clone https://github.com/Deepraj-dev/react-agent-runtime.git
@@ -47,7 +57,7 @@ Open http://localhost:3000 to view the site and run the playground.
 
 ## Run the mock agent
 
-The mock agent uses a fixed response and requires no API key. In a workspace consumer, use the core API to subscribe and run it.
+The mock agent uses a fixed response and requires no API key. Use the core API to subscribe and run it.
 `;
 
 function readSection(readme: string, title: string) {
@@ -68,6 +78,38 @@ export async function getDocBody(doc: DocPage): Promise<string> {
   if (doc.file === "migration") return migration;
   const contents = await readProjectFile(`docs/${doc.file}.md`);
   return contents.replace(/^# [^\n]+\n+/, "");
+}
+
+const setupHeadings = {
+  quickstart: [
+    "## Install the SDK\n",
+    "## Set up the workspace\n",
+    "## Run the mock agent\n",
+  ],
+  "nextjs-example": [
+    "## Run with npm\n",
+    "## Run from the repository\n",
+    "## Follow a request\n",
+  ],
+} as const;
+
+export function getDocSetup(slug: string, body: string) {
+  if (slug !== "quickstart" && slug !== "nextjs-example") return undefined;
+  const [npmHeading, repoHeading, sharedHeading] = setupHeadings[slug];
+  const npmAt = body.indexOf(npmHeading);
+  const repoAt = body.indexOf(repoHeading);
+  const sharedAt = body.indexOf(sharedHeading);
+
+  if (npmAt < 0 || repoAt <= npmAt || sharedAt <= repoAt) {
+    throw new Error(`Missing setup sections in ${slug}`);
+  }
+
+  return {
+    intro: body.slice(0, npmAt).trim(),
+    npm: body.slice(npmAt + npmHeading.length, repoAt).trim(),
+    repository: body.slice(repoAt + repoHeading.length, sharedAt).trim(),
+    shared: body.slice(sharedAt).trim(),
+  };
 }
 
 export function docsHref(href: string) {

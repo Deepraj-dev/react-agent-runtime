@@ -149,3 +149,49 @@ describe("workspace build artifacts", () => {
     }
   });
 });
+
+describe("single-install SDK", () => {
+  it("exports the core runtime and React bindings from the main entry point", async () => {
+    const sdk = await import("react-agent-runtime");
+    const core = await import("@react-agent-runtime/core");
+    const react = await import("@react-agent-runtime/react");
+    expect(sdk.createAgentRuntime).toBe(core.createAgentRuntime);
+    expect(sdk.createMockAgent).toBe(core.createMockAgent);
+    expect(sdk.createAgentBindings).toBe(react.createAgentBindings);
+  });
+
+  it("forwards every feature export to its scoped module", async () => {
+    const manifest = JSON.parse(
+      readFileSync(
+        new URL("../packages/sdk/package.json", import.meta.url),
+        "utf8",
+      ),
+    );
+
+    for (const path of Object.keys(manifest.exports).filter(
+      (path) => path !== ".",
+    )) {
+      const subpath = path.slice(2);
+      const sdkEntry = import.meta.resolve(`react-agent-runtime/${subpath}`);
+      expect(await import(sdkEntry)).toEqual(
+        await import(import.meta.resolve(`@react-agent-runtime/${subpath}`)),
+      );
+    }
+
+    for (const subpath of [
+      "react",
+      "devtools/react",
+      "generative-ui/react",
+      "form-studio",
+    ]) {
+      const entry = import.meta.resolve(`react-agent-runtime/${subpath}`);
+      expect(readFileSync(new URL(entry), "utf8")).toMatch(
+        /^["']use client["'];/,
+      );
+    }
+    expect(manifest.exports["./ai-sdk"]).toMatchObject({
+      browser: null,
+      default: null,
+    });
+  });
+});

@@ -24,7 +24,8 @@
       "@react-agent-runtime/statelane",
       "@react-agent-runtime/streaming",
       "@react-agent-runtime/tools",
-      "@react-agent-runtime/workflow"
+      "@react-agent-runtime/workflow",
+      "react-agent-runtime"
     ]
   ],
   "linked": [],

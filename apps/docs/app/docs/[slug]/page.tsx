@@ -6,9 +6,15 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowLeft, ArrowRight, ChevronDown, FileCode2 } from "lucide-react";
 import { CodeSample } from "../../code-sample";
-import { docPages } from "../catalog";
+import { docPages, sectionAnchor } from "../catalog";
 import { ArchitectureExplorer } from "../architecture-explorer";
-import { docsHref, getDocBody, getNextJsExampleFiles } from "../source";
+import {
+  docsHref,
+  getDocBody,
+  getDocSetup,
+  getNextJsExampleFiles,
+} from "../source";
+import { SetupTabs } from "../setup-tabs";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,6 +29,77 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return doc ? { title: doc.title, description: doc.description } : {};
 }
 
+function DocMarkdown({ markdown }: { markdown: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        h2({ children }) {
+          return (
+            <h2
+              id={
+                typeof children === "string"
+                  ? sectionAnchor(children)
+                  : undefined
+              }
+            >
+              {children}
+            </h2>
+          );
+        },
+        a({ href, children }) {
+          return href ? (
+            <Link href={docsHref(href)}>{children}</Link>
+          ) : (
+            <span>{children}</span>
+          );
+        },
+        table({ children }) {
+          return (
+            <div className="docs-table">
+              <table>{children}</table>
+            </div>
+          );
+        },
+        pre({ children }) {
+          if (
+            !isValidElement<{ children?: string; className?: string }>(
+              children,
+            ) ||
+            typeof children.props.children !== "string"
+          )
+            return <pre>{children}</pre>;
+          const { children: raw, className } = children.props;
+          const code = raw.trimEnd();
+          const language = className?.replace("language-", "") ?? "text";
+          return <CodeSample code={code} language={language} />;
+        },
+      }}
+    >
+      {markdown}
+    </ReactMarkdown>
+  );
+}
+
+type ExampleFile = Awaited<ReturnType<typeof getNextJsExampleFiles>>[number];
+
+function ExampleFiles({ files }: { files: readonly ExampleFile[] }) {
+  return (
+    <div className="docs-example-files">
+      {files.map(({ path, code, language }) => (
+        <details key={path}>
+          <summary>
+            <FileCode2 size={17} aria-hidden="true" />
+            <span>{path}</span>
+            <ChevronDown size={17} aria-hidden="true" />
+          </summary>
+          <CodeSample code={code} language={language} label={path} />
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export default async function DocsPage({ params }: Props) {
   const { slug } = await params;
   const index = docPages.findIndex((page) => page.slug === slug);
@@ -34,6 +111,13 @@ export default async function DocsPage({ params }: Props) {
     getDocBody(doc),
     slug === "nextjs-example" ? getNextJsExampleFiles() : [],
   ]);
+  const setup = getDocSetup(slug, body);
+  const workspaceFiles = exampleFiles.filter(
+    ({ path }) => path === "package.json" || path === "tsconfig.json",
+  );
+  const sharedFiles = exampleFiles.filter(
+    (file) => !workspaceFiles.includes(file),
+  );
 
   return (
     <article className="docs-article">
@@ -43,54 +127,26 @@ export default async function DocsPage({ params }: Props) {
       </header>
       {slug === "architecture" && <ArchitectureExplorer />}
       <div className="docs-prose">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          components={{
-            a({ href, children }) {
-              return href ? (
-                <Link href={docsHref(href)}>{children}</Link>
-              ) : (
-                <span>{children}</span>
-              );
-            },
-            table({ children }) {
-              return (
-                <div className="docs-table">
-                  <table>{children}</table>
-                </div>
-              );
-            },
-            pre({ children }) {
-              if (
-                !isValidElement<{ children?: string; className?: string }>(
-                  children,
-                ) ||
-                typeof children.props.children !== "string"
-              )
-                return <pre>{children}</pre>;
-              const { children: raw, className } = children.props;
-              const code = raw.trimEnd();
-              const language = className?.replace("language-", "") ?? "text";
-              return <CodeSample code={code} language={language} />;
-            },
-          }}
-        >
-          {body}
-        </ReactMarkdown>
-        {exampleFiles.length > 0 && (
-          <div className="docs-example-files">
-            {exampleFiles.map(({ path, code, language }) => (
-              <details key={path}>
-                <summary>
-                  <FileCode2 size={17} aria-hidden="true" />
-                  <span>{path}</span>
-                  <ChevronDown size={17} aria-hidden="true" />
-                </summary>
-                <CodeSample code={code} language={language} label={path} />
-              </details>
-            ))}
-          </div>
+        {setup ? (
+          <>
+            {setup.intro && <DocMarkdown markdown={setup.intro} />}
+            <SetupTabs
+              npm={<DocMarkdown markdown={setup.npm} />}
+              repository={
+                <>
+                  <DocMarkdown markdown={setup.repository} />
+                  {workspaceFiles.length > 0 && (
+                    <ExampleFiles files={workspaceFiles} />
+                  )}
+                </>
+              }
+            />
+            <DocMarkdown markdown={setup.shared} />
+          </>
+        ) : (
+          <DocMarkdown markdown={body} />
         )}
+        {sharedFiles.length > 0 && <ExampleFiles files={sharedFiles} />}
       </div>
       <nav
         className="docs-pagination"

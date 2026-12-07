@@ -1,6 +1,6 @@
 # API reference
 
-Import public APIs from the `@react-agent-runtime/*` workspace packages. The first npm release is pending. Start with the [workspace setup](/docs/quickstart) or browse the [package source](https://github.com/Deepraj-dev/react-agent-runtime/tree/main/packages).
+Install the SDK with `npm install react-agent-runtime`. Import the runtime and React bindings from `react-agent-runtime` and feature APIs from subpaths such as `react-agent-runtime/tools`. The equivalent `@react-agent-runtime/*` packages are also available for individual installation.
 
 ## Runtime and React
 
@@ -8,14 +8,14 @@ Import public APIs from the `@react-agent-runtime/*` workspace packages. The fir
 
 `createAgentClient(config)` creates a React-compatible client with a runtime and a run-state store. Call `createAgentBindings<AgentId, Input, Output>()` once per set of bindings and mount its `AgentProvider` with the matching client.
 
-| Binding                                                        | What it returns                                                                                |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `useAgent(agentId)`                                            | The latest run, status, and stable execute and cancel controls.                                |
-| `useAgentState(runId)`                                         | A snapshot for one run, or undefined before it exists.                                         |
-| `useAgentSelector(selector, equals?)`                          | A selected value, with optional equality to control re-rendering.                              |
-| `useAgentEvents(listener)`                                     | A subscription cleaned up by React when the component unmounts.                                |
-| `useAgentClient()`                                             | The client supplied by the matching provider.                                                  |
-| `useKnowledgeSearch(provider)`, `useKnowledgeAnswer(provider)` | Async retrieval state, result data, and a cancel control. Import these directly from `/react`. |
+| Binding                                                        | What it returns                                                                                          |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `useAgent(agentId)`                                            | The latest run, status, and stable execute and cancel controls.                                          |
+| `useAgentState(runId)`                                         | A snapshot for one run, or undefined before it exists.                                                   |
+| `useAgentSelector(selector, equals?)`                          | A selected value, with optional equality to control re-rendering.                                        |
+| `useAgentEvents(listener)`                                     | A subscription cleaned up by React when the component unmounts.                                          |
+| `useAgentClient()`                                             | The client supplied by the matching provider.                                                            |
+| `useKnowledgeSearch(provider)`, `useKnowledgeAnswer(provider)` | Async retrieval state, result data, and a cancel control. Import these from `react-agent-runtime/react`. |
 
 See the [React hooks guide](/docs/react) and [runtime and state guide](/docs/runtime).
 

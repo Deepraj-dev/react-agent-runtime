@@ -2,6 +2,27 @@
 
 An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, generative UI, workflow orchestration, session memory, prompt composition, knowledge retrieval, and a Next.js App Router documentation shell.
 
+## Install
+
+In a React 19 project running on Node.js 24 or newer:
+
+```sh
+npm install react-agent-runtime
+```
+
+```ts
+import { createAgentRuntime, createMockAgent } from "react-agent-runtime";
+
+const runtime = createAgentRuntime({
+  agents: { assistant: createMockAgent("Hello from the mock agent.") },
+});
+
+const { result } = runtime.run("assistant", { message: "Hello" });
+console.log(await result);
+```
+
+The main entry point exports the core runtime and React bindings. Import individual features from paths such as `react-agent-runtime/tools`, `react-agent-runtime/workflow`, and `react-agent-runtime/generative-ui/react`. Use `react-agent-runtime/ai-sdk` in your server code.
+
 ## Local development
 
 Use Node.js 24 or newer and pnpm 12.10.1.
@@ -16,7 +37,11 @@ The site is available at http://localhost:3000. Open `/docs` for the searchable 
 
 ## Full Next.js project example
 
-The [streaming assistant guide](docs/nextjs-example.md) includes the React interface, Next.js API route, and setup instructions for connecting your own OpenAI model.
+The [streaming assistant guide](docs/nextjs-example.md) shows how to run the complete React UI and Next.js API route in a standalone npm app or from this repository. For focused App Router examples, see [Next.js package examples](docs/nextjs-packages.md). In your own Next.js App Router project, install:
+
+```sh
+npm install react-agent-runtime @ai-sdk/openai@4.0.130 zod@4.6.6
+```
 
 ## Verification and benchmarks
 
@@ -57,22 +82,26 @@ pnpm benchmark
 - `tests` verifies the compiled library entry points.
 - `docs` contains the [architecture](docs/architecture.md) and [decision records](docs/adr).
 
-The library packages are prepared for the first npm release. Follow the [release guide](docs/releasing.md) for package verification and publishing.
+The SDK and its scoped modules share a release version. Follow the [release guide](docs/releasing.md) for package verification and publishing.
 
 ## Use React Statelane and Form Studio Kit
+
+```sh
+npm install react-agent-runtime react-statelane@0.3.0 form-studio-kit@0.3.0
+```
 
 Use the optional adapters with the host application's copies of React Statelane and Form Studio Kit. The example below uses their 0.3.0 public APIs. Add the Form Studio Kit renderer stylesheet in the application's stylesheet entry.
 
 ```tsx
 "use client";
 
-import { defineFormStudioComponent } from "@react-agent-runtime/form-studio";
+import { defineFormStudioComponent } from "react-agent-runtime/form-studio";
 import {
   createUiRegistry,
   parseUiDocument,
-} from "@react-agent-runtime/generative-ui";
-import { UiRenderer } from "@react-agent-runtime/generative-ui/react";
-import { adaptStatelaneStore } from "@react-agent-runtime/statelane";
+} from "react-agent-runtime/generative-ui";
+import { UiRenderer } from "react-agent-runtime/generative-ui/react";
+import { adaptStatelaneStore } from "react-agent-runtime/statelane";
 import { parseFormDocument } from "form-studio-kit";
 import { builtInFields, FormRenderer } from "form-studio-kit/renderer";
 import { createStore } from "react-statelane";
@@ -130,7 +159,7 @@ See [the ecosystem adapter decision record](docs/adr/0014-ecosystem-adapters.md)
 Use the core package from a workspace consumer. A mock agent returns a fixed result without credentials or network requests.
 
 ```ts
-import { createAgentRuntime, createMockAgent } from "@react-agent-runtime/core";
+import { createAgentRuntime, createMockAgent } from "react-agent-runtime/core";
 
 const runtime = createAgentRuntime({
   agents: { assistant: createMockAgent("Hello from the mock agent.") },
@@ -156,8 +185,12 @@ The [execution decision record](docs/adr/0004-agent-execution.md) describes the 
 
 ## Track application and run state
 
+```sh
+npm install react-agent-runtime
+```
+
 ```ts
-import { createStateStore } from "@react-agent-runtime/state";
+import { createStateStore } from "react-agent-runtime/state";
 
 const store = createStateStore({ status: "open", retries: 0 });
 const unsubscribe = store.subscribeSelector(
@@ -180,17 +213,21 @@ See the [state decision record](docs/adr/0005-state-snapshots-and-transactions.m
 
 ## Bind an agent to React
 
+```sh
+npm install react-agent-runtime
+```
+
 Create one bindings factory at module scope. Share its provider and hooks across your app. Create a stable client per app instance.
 
 ```tsx
 "use client";
 
 import { useState } from "react";
-import { createMockAgent } from "@react-agent-runtime/core";
+import { createMockAgent } from "react-agent-runtime/core";
 import {
   createAgentBindings,
   createAgentClient,
-} from "@react-agent-runtime/react";
+} from "react-agent-runtime/react";
 
 const { AgentProvider, useAgent } = createAgentBindings<
   "assistant",
@@ -229,11 +266,15 @@ In Next.js, create the provider and client inside a Client Component. The docs h
 
 ## Read an ordered stream
 
+```sh
+npm install react-agent-runtime
+```
+
 ```ts
 import {
   createFetchTransport,
   readOrderedStream,
-} from "@react-agent-runtime/streaming";
+} from "react-agent-runtime/streaming";
 
 const controller = new AbortController();
 const transport = createFetchTransport("/api/events", { format: "sse" });
@@ -265,12 +306,16 @@ Call `controller.abort()` to stop a pending read or reconnect delay. Use `isComp
 
 ## Bring your own AI provider
 
+```sh
+npm install react-agent-runtime @ai-sdk/openai@4.0.130
+```
+
 Configure the API key and model IDs in a server module. The OpenAI example uses the host's `@ai-sdk/openai` package. Set `OPENAI_API_KEY`, `OPENAI_TEXT_MODEL`, and `OPENAI_EMBEDDING_MODEL` in the server environment.
 
 ```ts
 import { createOpenAI } from "@ai-sdk/openai";
-import { createAiSdkProvider } from "@react-agent-runtime/ai-sdk";
-import { createModelRegistry } from "@react-agent-runtime/providers";
+import { createAiSdkProvider } from "react-agent-runtime/ai-sdk";
+import { createModelRegistry } from "react-agent-runtime/providers";
 
 const { OPENAI_API_KEY, OPENAI_TEXT_MODEL, OPENAI_EMBEDDING_MODEL } =
   process.env;
@@ -303,8 +348,12 @@ For Next.js, keep this configuration in the Node.js server layer and import it f
 
 ## Define and call a tool
 
+```sh
+npm install react-agent-runtime zod
+```
+
 ```ts
-import { createToolRegistry, defineTool } from "@react-agent-runtime/tools";
+import { createToolRegistry, defineTool } from "react-agent-runtime/tools";
 import { z } from "zod";
 
 const tools = createToolRegistry({
@@ -327,11 +376,15 @@ See the [tool execution decision record](docs/adr/0009-tool-execution.md) for po
 
 ## Review tool calls before execution
 
+```sh
+npm install react-agent-runtime zod
+```
+
 Create the guardrails and tool registry together in the server application. Keep the instance alive while the caller is waiting for review.
 
 ```ts
-import { createToolGuardrails } from "@react-agent-runtime/guardrails";
-import { createToolRegistry, defineTool } from "@react-agent-runtime/tools";
+import { createToolGuardrails } from "react-agent-runtime/guardrails";
+import { createToolRegistry, defineTool } from "react-agent-runtime/tools";
 import { z } from "zod";
 
 const guardrails = createToolGuardrails({
@@ -380,6 +433,10 @@ The [guardrails decision record](docs/adr/0015-human-review-and-guardrails.md) d
 
 ### MCP
 
+```sh
+npm install react-agent-runtime @modelcontextprotocol/client@2.4.0 zod
+```
+
 Connect a fresh SDK client with a server-owned transport and an exact allowlist. Configure authentication on the transport. Register remote tools through the runtime registry to apply the same validation, authorization, and approval hooks as local tools.
 
 ```ts
@@ -387,8 +444,8 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
-import { connectMcp } from "@react-agent-runtime/mcp";
-import { createToolRegistry } from "@react-agent-runtime/tools";
+import { connectMcp } from "react-agent-runtime/mcp";
+import { createToolRegistry } from "react-agent-runtime/tools";
 import { z } from "zod";
 
 const connection = await connectMcp(
@@ -421,11 +478,15 @@ The connection provides `listTools`, `listResources`, and `listPrompts` for disc
 
 ### AG-UI
 
+```sh
+npm install react-agent-runtime
+```
+
 Validate request objects with `decodeAgUiInput`. Feed one stream of decoded wire events to `readAgUiRun`, passing the expected thread and run IDs. The optional run store receives lifecycle updates. Each frame carries the native event and the current top-level state when available.
 
 ```ts
-import { readAgUiRun } from "@react-agent-runtime/ag-ui";
-import { createRunStore } from "@react-agent-runtime/state";
+import { readAgUiRun } from "react-agent-runtime/ag-ui";
+import { createRunStore } from "react-agent-runtime/state";
 
 export async function readRun(
   source: AsyncIterable<unknown>,
@@ -451,12 +512,16 @@ Pass the same abort signal to your transport. Text and tool events remain availa
 
 ### A2A
 
+```sh
+npm install react-agent-runtime @a2a-js/sdk@1.3.0
+```
+
 Discover an approved peer with the SDK and pass its client to `adaptA2aClient`. With an approved agent card, call `connectA2aCard` to let the SDK select the transport.
 
 ```ts
 import { ClientFactory } from "@a2a-js/sdk/client";
-import { adaptA2aClient } from "@react-agent-runtime/a2a";
-import { createAgentRuntime } from "@react-agent-runtime/core";
+import { adaptA2aClient } from "react-agent-runtime/a2a";
+import { createAgentRuntime } from "react-agent-runtime/core";
 
 const client = await new ClientFactory().createFromUrl(
   "https://notes.example.com",
@@ -471,16 +536,20 @@ See [the protocol adapter decision record](docs/adr/0016-ai-protocol-adapters.md
 
 ## Inspect and replay agent runs
 
+```sh
+npm install react-agent-runtime
+```
+
 The mock agent demo includes a live DevTools panel. Its run filter and replay slider work with live and imported recordings.
 
 ```ts
-import { createAgentRuntime, createMockAgent } from "@react-agent-runtime/core";
+import { createAgentRuntime, createMockAgent } from "react-agent-runtime/core";
 import {
   createDevToolsRecorder,
   exportRecording,
   importRecording,
   replayRecording,
-} from "@react-agent-runtime/devtools";
+} from "react-agent-runtime/devtools";
 
 const runtime = createAgentRuntime({
   agents: { assistant: createMockAgent("Hello from the mock agent") },
@@ -506,13 +575,17 @@ Recordings contain anonymized identifiers, lifecycle events, and numeric summari
 
 ## Render structured UI
 
+```sh
+npm install react-agent-runtime zod
+```
+
 ```tsx
 import {
   createUiRegistry,
   defineUiComponent,
   parseUiDocument,
-} from "@react-agent-runtime/generative-ui";
-import { UiRenderer } from "@react-agent-runtime/generative-ui/react";
+} from "react-agent-runtime/generative-ui";
+import { UiRenderer } from "react-agent-runtime/generative-ui/react";
 import { z } from "zod";
 
 const registry = createUiRegistry({
@@ -549,11 +622,15 @@ The docs homepage includes a local mock dashboard with an incremental update. Se
 
 ## Run a workflow
 
+```sh
+npm install react-agent-runtime
+```
+
 ```ts
 import {
   createMemoryCheckpointStore,
   createWorkflowRunner,
-} from "@react-agent-runtime/workflow";
+} from "react-agent-runtime/workflow";
 
 type ReviewState = { draft: string; approved?: boolean };
 const checkpoints = createMemoryCheckpointStore<ReviewState>();
@@ -585,16 +662,20 @@ See the [workflow decision record](docs/adr/0011-workflow-orchestration.md) for 
 
 ## Compose a prompt with session memory
 
+```sh
+npm install react-agent-runtime
+```
+
 ```ts
 import {
   composePrompt,
   createContextRegistry,
   createPromptTemplate,
-} from "@react-agent-runtime/context";
+} from "react-agent-runtime/context";
 import {
   createInMemoryAdapter,
   createSessionMemory,
-} from "@react-agent-runtime/memory";
+} from "react-agent-runtime/memory";
 
 const memory = createSessionMemory(createInMemoryAdapter(), {
   maxEntries: 30,
@@ -633,6 +714,10 @@ In-memory storage is useful for local execution. Use the storage adapter only fo
 
 ## Retrieve from Markdown sources
 
+```sh
+npm install react-agent-runtime markdown-rag-toolkit
+```
+
 Build a Markdown index with Markdown RAG Toolkit and configure the same embedding model for indexing and search. Configure the toolkit inside a Node.js server module.
 
 ```ts
@@ -640,8 +725,8 @@ import { ask, search } from "markdown-rag-toolkit";
 import {
   createMarkdownRagAnswerProvider,
   createMarkdownRagProvider,
-} from "@react-agent-runtime/markdown-rag";
-import { askKnowledge, searchKnowledge } from "@react-agent-runtime/retrieval";
+} from "react-agent-runtime/markdown-rag";
+import { askKnowledge, searchKnowledge } from "react-agent-runtime/retrieval";
 
 const indexPath = ".mdrag/index.json";
 const searchProvider = createMarkdownRagProvider(

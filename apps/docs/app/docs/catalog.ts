@@ -17,6 +17,13 @@ export const docGroups = [
         file: "nextjs-example",
       },
       {
+        slug: "nextjs-packages",
+        title: "Next.js package examples",
+        description:
+          "Install individual runtime packages and use them in a Next.js App Router project.",
+        file: "nextjs-packages",
+      },
+      {
         slug: "architecture",
         title: "Architecture",
         description:

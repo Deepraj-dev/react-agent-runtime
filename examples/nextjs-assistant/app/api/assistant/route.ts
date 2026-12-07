@@ -1,7 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { createAiSdkProvider } from "@react-agent-runtime/ai-sdk";
-import { createAgentRuntime } from "@react-agent-runtime/core";
-import { createModelRegistry } from "@react-agent-runtime/providers";
+import { createAiSdkProvider } from "react-agent-runtime/ai-sdk";
+import { createAgentRuntime } from "react-agent-runtime/core";
+import { createModelRegistry } from "react-agent-runtime/providers";
 import { z } from "zod";
 
 export const runtime = "nodejs";

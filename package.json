@@ -1,5 +1,5 @@
 {
-  "name": "react-agent-runtime",
+  "name": "react-agent-runtime-workspace",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -55,6 +55,7 @@
     "jsdom": "30.0.1",
     "prettier": "3.9.6",
     "react": "19.2.8",
+    "react-agent-runtime": "workspace:^",
     "react-dom": "19.2.8",
     "rolldown": "1.2.7",
     "turbo": "2.10.12",

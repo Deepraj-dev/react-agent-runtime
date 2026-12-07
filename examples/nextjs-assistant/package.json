@@ -10,11 +10,9 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "4.0.130",
-    "@react-agent-runtime/ai-sdk": "workspace:^",
-    "@react-agent-runtime/core": "workspace:^",
-    "@react-agent-runtime/providers": "workspace:^",
     "next": "16.4.5",
     "react": "19.2.8",
+    "react-agent-runtime": "workspace:^",
     "react-dom": "19.2.8",
     "zod": "4.6.6"
   },

@@ -1,15 +1,19 @@
 # LangGraph integration
 
-Use `@react-agent-runtime/langgraph` to invoke a compiled JavaScript LangGraph graph as one runtime workflow step. The application supplies the graph, its SDK dependency, and any graph checkpointer. The runtime supplies the workflow identity, cancellation signal, and step transitions.
+Use `react-agent-runtime/langgraph` to invoke a compiled JavaScript LangGraph graph as one runtime workflow step. The application supplies the graph, its SDK dependency, and any graph checkpointer. The runtime supplies the workflow identity, cancellation signal, and step transitions.
 
 ## Compile a graph and attach it to the runner
 
-Add `@langchain/langgraph` to your server workspace consumer. The deterministic graph below normalizes a ticket title, so the example can run without provider credentials.
+```sh
+npm install react-agent-runtime @langchain/langgraph zod
+```
+
+The graph below normalizes a ticket title and runs without provider credentials.
 
 ```ts
 import { END, START, StateGraph, StateSchema } from "@langchain/langgraph";
-import { createLangGraphStep } from "@react-agent-runtime/langgraph";
-import { createWorkflowRunner } from "@react-agent-runtime/workflow";
+import { createLangGraphStep } from "react-agent-runtime/langgraph";
+import { createWorkflowRunner } from "react-agent-runtime/workflow";
 import { z } from "zod";
 
 type Ticket = { title: string };

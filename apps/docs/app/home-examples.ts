@@ -1,7 +1,7 @@
 export const providerExample = `import { createOpenAI } from "@ai-sdk/openai";
-import { createAiSdkProvider } from "@react-agent-runtime/ai-sdk";
-import { createAgentRuntime } from "@react-agent-runtime/core";
-import { createModelRegistry } from "@react-agent-runtime/providers";
+import { createAiSdkProvider } from "react-agent-runtime/ai-sdk";
+import { createAgentRuntime } from "react-agent-runtime/core";
+import { createModelRegistry } from "react-agent-runtime/providers";
 
 const { OPENAI_API_KEY, OPENAI_TEXT_MODEL } = process.env;
 if (!OPENAI_API_KEY || !OPENAI_TEXT_MODEL) {
@@ -36,8 +36,8 @@ if (outcome.status !== "completed") {
 }`;
 
 export const retrievalExample = `import { search } from "markdown-rag-toolkit";
-import { createMarkdownRagProvider } from "@react-agent-runtime/markdown-rag";
-import { searchKnowledge } from "@react-agent-runtime/retrieval";
+import { createMarkdownRagProvider } from "react-agent-runtime/markdown-rag";
+import { searchKnowledge } from "react-agent-runtime/retrieval";
 
 // Build the Markdown index before serving queries.
 const provider = createMarkdownRagProvider((query, { topK }) =>
@@ -52,8 +52,8 @@ const passages = await searchKnowledge(provider, {
 // Pass the retrieved evidence to your model and display the source links.
 console.log(passages);`;
 
-export const approvalExample = `import { createToolGuardrails } from "@react-agent-runtime/guardrails";
-import { createToolRegistry, defineTool } from "@react-agent-runtime/tools";
+export const approvalExample = `import { createToolGuardrails } from "react-agent-runtime/guardrails";
+import { createToolRegistry, defineTool } from "react-agent-runtime/tools";
 import { z } from "zod";
 
 const drafts = new Map<string, string>();
@@ -93,8 +93,8 @@ export const uiExample = `import {
   createUiRegistry,
   defineUiComponent,
   parseUiDocument,
-} from "@react-agent-runtime/generative-ui";
-import { UiRenderer } from "@react-agent-runtime/generative-ui/react";
+} from "react-agent-runtime/generative-ui";
+import { UiRenderer } from "react-agent-runtime/generative-ui/react";
 import { z } from "zod";
 
 const registry = createUiRegistry({
