@@ -190,6 +190,9 @@ importers:
       '@react-agent-runtime/streaming':
         specifier: workspace:^
         version: link:packages/streaming
+      '@react-agent-runtime/tools':
+        specifier: workspace:^
+        version: link:packages/tools
       '@testing-library/dom':
         specifier: 10.4.1
         version: 10.4.1
@@ -199,6 +202,9 @@ importers:
       '@types/node':
         specifier: 24.13.3
         version: 24.13.3
+      ai:
+        specifier: 7.0.97
+        version: 7.0.97(zod@4.6.2)
       eslint:
         specifier: 10.10.0
         version: 10.10.0(supports-color@7.2.0)
@@ -226,6 +232,9 @@ importers:
       vitest:
         specifier: 5.0.0
         version: 5.0.0(@types/node@24.13.3)(jsdom@30.0.1)(vite@8.2.2(@types/node@24.13.3))
+      zod:
+        specifier: 4.6.2
+        version: 4.6.2
 
   apps/docs:
     dependencies:
@@ -257,6 +266,9 @@ importers:
       '@react-agent-runtime/providers':
         specifier: workspace:^
         version: link:../../providers
+      '@react-agent-runtime/tools':
+        specifier: workspace:^
+        version: link:../../tools
       ai:
         specifier: 7.0.97
         version: 7.0.97(zod@4.6.2)
@@ -295,6 +307,12 @@ importers:
         version: link:../core
 
   packages/streaming: {}
+
+  packages/tools:
+    dependencies:
+      zod:
+        specifier: 4.6.2
+        version: 4.6.2
 
 packages:
 

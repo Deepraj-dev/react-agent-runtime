@@ -33,6 +33,11 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/ai-sdk"),
     load: () => import("@react-agent-runtime/ai-sdk"),
   },
+  {
+    name: "tools",
+    entry: import.meta.resolve("@react-agent-runtime/tools"),
+    load: () => import("@react-agent-runtime/tools"),
+  },
 ];
 
 describe("workspace build artifacts", () => {

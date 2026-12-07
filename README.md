@@ -1,6 +1,6 @@
 # React Agent Runtime
 
-An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, and a Next.js App Router documentation shell.
+An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, provider routing, typed tools, and a Next.js App Router documentation shell.
 
 ## Local development
 
@@ -21,6 +21,7 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/state` provides immutable application snapshots and agent run state.
 - `packages/streaming` provides resumable SSE, NDJSON Fetch, and WebSocket transport readers.
 - `packages/providers` provides provider contracts, model routing, and deterministic mocks.
+- `packages/tools` provides typed tool registration, validation, execution, and tracing.
 - `packages/adapters/ai-sdk` connects server-configured Vercel AI SDK models.
 - `apps/docs` is the Next.js documentation app.
 - `tests` verifies the compiled library entry points.
@@ -203,3 +204,27 @@ const result = await models.generateText(
 Select an embedding model independently with `models.embed`. Use `models.streamText` for text deltas and a final usage event. A model route can list ordered fallback models. The registry switches models on temporary failures or rate limits before a stream has emitted output. Use `createMockProvider` for development without credentials.
 
 For Next.js, keep this configuration in the Node.js server layer and import it from the route handler. Use a server-only marker on the application configuration module. See the [model provider decision record](docs/adr/0008-model-providers.md) for provider boundaries, retry behavior, and token usage.
+
+## Define and call a tool
+
+```ts
+import { createToolRegistry, defineTool } from "@react-agent-runtime/tools";
+import { z } from "zod";
+
+const tools = createToolRegistry({
+  double: defineTool({
+    description: "Double a number",
+    input: z.object({ value: z.number() }).strict(),
+    output: z.number(),
+    execute: ({ value }) => value * 2,
+  }),
+});
+
+const value = await tools.execute("double", { value: 3 });
+```
+
+Use `executeUnknown` for model-generated calls and `listTools` to discover input schemas. State-changing and destructive tools require an authorization policy supplied by the host. Destructive tools also require validated approval. Keep privileged handlers and their policies in the server application and derive actor identity from the host's authenticated session.
+
+To expose tools to an AI SDK model, pass `createAiSdkTools(tools, { allow: ["double"] })` as the SDK's `tools` value. For orchestration, use the registry with normal async control flow. Tool timeouts and cancellation abort the handler's signal. Handlers need to cooperate to stop work already in progress.
+
+See the [tool execution decision record](docs/adr/0009-tool-execution.md) for policy ordering, retries, and trace details.

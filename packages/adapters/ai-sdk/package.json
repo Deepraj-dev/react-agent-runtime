@@ -25,6 +25,7 @@
   "dependencies": {
     "@react-agent-runtime/providers": "workspace:^",
     "ai": "7.0.97",
-    "zod": "4.6.2"
+    "zod": "4.6.2",
+    "@react-agent-runtime/tools": "workspace:^"
   }
 }

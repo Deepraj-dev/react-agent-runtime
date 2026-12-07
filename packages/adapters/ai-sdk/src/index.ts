@@ -192,3 +192,6 @@ export function createAiSdkProvider({
     },
   };
 }
+
+export { createAiSdkTools } from "./tools.js";
+export type { AiSdkToolOptions } from "./tools.js";
