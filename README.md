@@ -1,6 +1,6 @@
 # React Agent Runtime
 
-An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, and a Next.js App Router documentation shell.
+An MIT-licensed TypeScript framework in development for agentic React applications. The workspace contains the framework-independent agent runtime, an external state store, React bindings, streaming transports, and a Next.js App Router documentation shell.
 
 ## Local development
 
@@ -19,6 +19,7 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/core` owns the framework-independent runtime.
 - `packages/react` provides a React 19 provider and typed agent hooks.
 - `packages/state` provides immutable application snapshots and agent run state.
+- `packages/streaming` provides resumable SSE, NDJSON Fetch, and WebSocket transport readers.
 - `apps/docs` is the Next.js documentation app.
 - `tests` verifies the compiled library entry points.
 - `docs` contains the [architecture](docs/architecture.md) and [decision records](docs/adr).
@@ -126,3 +127,39 @@ export function Assistant() {
 `execute()` returns a run handle with a typed `result` promise. The hook follows its latest run and exposes `cancel()` for that run. Use `useAgentState(runId)` for a particular run, `useAgentSelector(selector, equals?)` for derived state, and `useAgentEvents(listener)` for events delivered while the hook is subscribed.
 
 In Next.js, create the provider and client inside a Client Component. The docs homepage includes a working mock example. See the [React bindings decision record](docs/adr/0006-react-bindings.md) for the provider and hydration boundaries.
+
+## Read an ordered stream
+
+```ts
+import {
+  createFetchTransport,
+  readOrderedStream,
+} from "@react-agent-runtime/streaming";
+
+const controller = new AbortController();
+const transport = createFetchTransport("/api/events", { format: "sse" });
+
+for await (const event of readOrderedStream(transport, {
+  signal: controller.signal,
+  decode(value) {
+    if (
+      typeof value !== "object" ||
+      value === null ||
+      !("sequence" in value) ||
+      typeof value.sequence !== "number" ||
+      !("text" in value) ||
+      typeof value.text !== "string"
+    ) {
+      throw new TypeError("Invalid event payload");
+    }
+
+    return { sequence: value.sequence, text: value.text };
+  },
+})) {
+  console.log(event.text);
+}
+```
+
+The example expects an application endpoint that sends JSON frames with positive, contiguous `sequence` numbers starting at one. Fetch reconnects with the last delivered sequence in the `Last-Event-ID` header. The endpoint must replay later events for resume to work. For WebSocket, supply a connection factory that communicates its `afterSequence` to the server.
+
+Call `controller.abort()` to stop a pending read or reconnect delay. Use `isComplete` when the protocol has a terminal event and an early clean disconnect should trigger a retry. See the [streaming decision record](docs/adr/0007-resumable-streaming.md) for framing and retry behavior.

@@ -18,6 +18,11 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/state"),
     load: () => import("@react-agent-runtime/state"),
   },
+  {
+    name: "streaming",
+    entry: import.meta.resolve("@react-agent-runtime/streaming"),
+    load: () => import("@react-agent-runtime/streaming"),
+  },
 ];
 
 describe("workspace build artifacts", () => {

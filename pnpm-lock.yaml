@@ -178,6 +178,9 @@ importers:
       '@react-agent-runtime/state':
         specifier: workspace:^
         version: link:packages/state
+      '@react-agent-runtime/streaming':
+        specifier: workspace:^
+        version: link:packages/streaming
       '@testing-library/dom':
         specifier: 10.4.1
         version: 10.4.1
@@ -263,6 +266,8 @@ importers:
       '@react-agent-runtime/core':
         specifier: workspace:^
         version: link:../core
+
+  packages/streaming: {}
 
 packages:
 
