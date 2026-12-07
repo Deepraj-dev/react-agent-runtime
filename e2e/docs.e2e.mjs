@@ -1,6 +1,28 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("keeps the playground footer at the bottom of short pages", async ({
+  page,
+}) => {
+  const height = 1800;
+  await page.setViewportSize({ width: 1600, height });
+  await page.goto("/playground");
+
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await footer.boundingBox();
+      return box ? Math.round(box.y + box.height) : null;
+    })
+    .toBe(height);
+
+  await page.setViewportSize({ width: 390, height: 600 });
+  await expect(footer).not.toBeInViewport();
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer).toBeInViewport();
+});
+
 test("opens the mobile docs menu without moving the article", async ({
   page,
 }) => {
