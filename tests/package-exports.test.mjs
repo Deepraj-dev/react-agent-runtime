@@ -78,6 +78,16 @@ const packages = [
     entry: import.meta.resolve("@react-agent-runtime/markdown-rag"),
     load: () => import("@react-agent-runtime/markdown-rag"),
   },
+  {
+    name: "statelane",
+    entry: import.meta.resolve("@react-agent-runtime/statelane"),
+    load: () => import("@react-agent-runtime/statelane"),
+  },
+  {
+    name: "form-studio",
+    entry: import.meta.resolve("@react-agent-runtime/form-studio"),
+    load: () => import("@react-agent-runtime/form-studio"),
+  },
 ];
 
 describe("workspace build artifacts", () => {
@@ -95,6 +105,7 @@ describe("workspace build artifacts", () => {
     for (const specifier of [
       "@react-agent-runtime/react",
       "@react-agent-runtime/generative-ui/react",
+      "@react-agent-runtime/form-studio",
     ]) {
       const entry = import.meta.resolve(specifier);
       const source = readFileSync(new URL(entry), "utf8");

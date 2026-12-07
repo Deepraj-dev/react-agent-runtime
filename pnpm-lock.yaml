@@ -181,6 +181,9 @@ importers:
       '@react-agent-runtime/core':
         specifier: workspace:^
         version: link:packages/core
+      '@react-agent-runtime/form-studio':
+        specifier: workspace:^
+        version: link:packages/adapters/form-studio
       '@react-agent-runtime/generative-ui':
         specifier: workspace:^
         version: link:packages/generative-ui
@@ -205,6 +208,9 @@ importers:
       '@react-agent-runtime/state':
         specifier: workspace:^
         version: link:packages/state
+      '@react-agent-runtime/statelane':
+        specifier: workspace:^
+        version: link:packages/adapters/statelane
       '@react-agent-runtime/streaming':
         specifier: workspace:^
         version: link:packages/streaming
@@ -303,6 +309,22 @@ importers:
         specifier: 4.6.2
         version: 4.6.2
 
+  packages/adapters/form-studio:
+    dependencies:
+      '@react-agent-runtime/generative-ui':
+        specifier: workspace:^
+        version: link:../../generative-ui
+      zod:
+        specifier: 4.6.2
+        version: 4.6.2
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.18
+        version: 19.2.18
+      react:
+        specifier: 19.2.8
+        version: 19.2.8
+
   packages/adapters/langgraph:
     dependencies:
       '@react-agent-runtime/workflow':
@@ -314,6 +336,12 @@ importers:
       '@react-agent-runtime/retrieval':
         specifier: workspace:^
         version: link:../../retrieval
+
+  packages/adapters/statelane:
+    dependencies:
+      '@react-agent-runtime/state':
+        specifier: workspace:^
+        version: link:../../state
 
   packages/context:
     dependencies:

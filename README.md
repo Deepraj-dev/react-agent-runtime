@@ -28,6 +28,8 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `packages/context` provides dynamic context sources and budgeted prompt composition.
 - `packages/retrieval` provides knowledge contracts, source locations, and prompt preparation.
 - `packages/adapters/markdown-rag` adapts Markdown RAG Toolkit search and cited answers.
+- `packages/adapters/statelane` uses a React Statelane store through the runtime state interface.
+- `packages/adapters/form-studio` registers validated Form Studio Kit forms as generative UI components.
 - `packages/adapters/langgraph` adapts a host-supplied compiled graph to a workflow step.
 - `packages/adapters/ai-sdk` connects server-configured Vercel AI SDK models.
 - `apps/docs` is the Next.js documentation app.
@@ -35,6 +37,72 @@ The docs shell is available at http://localhost:3000. Run `pnpm build` for the p
 - `docs` contains the [architecture](docs/architecture.md) and [decision records](docs/adr).
 
 Packages are private during development.
+
+## Use React Statelane and Form Studio Kit
+
+Use the optional adapters with the host application's copies of React Statelane and Form Studio Kit. The example below uses their 0.3.0 public APIs. Add the Form Studio Kit renderer stylesheet in the application's stylesheet entry.
+
+```tsx
+"use client";
+
+import { defineFormStudioComponent } from "@react-agent-runtime/form-studio";
+import {
+  createUiRegistry,
+  parseUiDocument,
+} from "@react-agent-runtime/generative-ui";
+import { UiRenderer } from "@react-agent-runtime/generative-ui/react";
+import { adaptStatelaneStore } from "@react-agent-runtime/statelane";
+import { parseFormDocument } from "form-studio-kit";
+import { builtInFields, FormRenderer } from "form-studio-kit/renderer";
+import { createStore } from "react-statelane";
+import { useStoreSelector } from "react-statelane/react";
+
+export function createIntakeUi(
+  save: (name: string, signal: AbortSignal) => Promise<void>,
+) {
+  const lane = createStore({ lastName: "" });
+  const state = adaptStatelaneStore(lane);
+  const registry = createUiRegistry({
+    Intake: defineFormStudioComponent({
+      parseDocument: (input) => parseFormDocument(input, builtInFields),
+      renderer: FormRenderer,
+      async onSubmit(values, { signal }) {
+        const name = values.name;
+        if (typeof name !== "string" || !name.trim()) {
+          return { fieldErrors: { name: "Enter your name." } };
+        }
+        const edit = state.beginTransaction({ lastName: name });
+        try {
+          signal.throwIfAborted();
+          await save(name, signal);
+          signal.throwIfAborted();
+          edit.commit();
+        } catch (error) {
+          edit.rollback();
+          throw error;
+        }
+      },
+    }),
+  });
+
+  return function IntakePanel({ generatedUi }: { generatedUi: unknown }) {
+    const lastName = useStoreSelector(lane, (snapshot) => snapshot.lastName);
+    const document = parseUiDocument(generatedUi, registry);
+    return (
+      <>
+        {lastName && <p>Latest intake for {lastName}</p>}
+        <UiRenderer document={document} />
+      </>
+    );
+  };
+}
+```
+
+Register the intake component with the application-specific field registry and use a field named `name` for this example. A generated node for `Intake` supplies `props.document` with the Form Studio Kit v1 document. Use the same field registry for parsing and rendering. The host should validate submitted values and authorize writes at its application boundary.
+
+In a knowledge assistant, use the [Markdown RAG adapter](#retrieve-from-markdown-sources) to load citations before generating the intake UI. Pass the intake document through the generative UI registry, and use the adapter's optimistic state to reflect the host's submission.
+
+See [the ecosystem adapter decision record](docs/adr/0014-ecosystem-adapters.md) for the dependency boundaries.
 
 ## Try the core runtime
 
